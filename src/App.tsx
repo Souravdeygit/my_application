@@ -1,0 +1,37 @@
+import LoginPage from './Component/LoginPage'
+import './App.css'
+import Dashboard from './Component/Dashboard';
+import { Routes, Route, Navigate } from "react-router-dom";
+import Users from "./Component/users";
+import Layout from "./Component/LayOut";
+import JewelleryMaking from './Component/JewelleryMaking';
+
+function App() {
+  return (
+    <Routes>
+
+      {/* Pages WITHOUT Navbar */}
+      <Route path="/" element={<LoginPage />} />
+
+      {/* Pages WITH Navbar */}
+      <Route element={<Layout />}>
+
+        <Route path="/dashboard" element={<Dashboard />} />
+
+        <Route path="/users" element={<Users />} />
+
+        <Route path="/JewelleryMaking" element={<JewelleryMaking />} />
+
+      </Route>
+
+      {/* Unknown URL */}
+      <Route
+        path="*"
+        element={<Navigate to="/" replace />}
+      />
+
+    </Routes>
+  );
+}
+
+export default App;

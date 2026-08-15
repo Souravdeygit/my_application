@@ -1,0 +1,999 @@
+.dashboard {
+  min-height: 100vh;
+  background: #f6f4ee;
+  padding-bottom: 60px;
+}
+
+
+/* =====================================
+   HERO
+===================================== */
+
+.hero-section {
+  position: relative;
+
+  min-height: 360px;
+
+  overflow: hidden;
+
+  display: flex;
+  align-items: center;
+
+  padding: 55px 60px;
+
+  margin-bottom: 25px;
+
+  background:
+    linear-gradient(
+      105deg,
+      #063335 0%,
+      #0a4142 55%,
+      #0c4a49 100%
+    );
+
+  border-radius: 0 0 18px 18px;
+}
+
+
+.hero-section::before {
+  content: "";
+
+  position: absolute;
+
+  width: 450px;
+  height: 450px;
+
+  right: -100px;
+  top: -180px;
+
+  border: 1px solid rgba(222, 190, 119, .2);
+
+  border-radius: 50%;
+}
+
+
+.hero-section::after {
+  content: "";
+
+  position: absolute;
+
+  width: 350px;
+  height: 350px;
+
+  right: 80px;
+  bottom: -260px;
+
+  border: 1px solid rgba(222, 190, 119, .15);
+
+  border-radius: 50%;
+}
+
+
+.hero-content {
+  position: relative;
+
+  z-index: 2;
+
+  max-width: 560px;
+}
+
+
+.hero-label {
+  color: #d9bb78;
+
+  font-size: 10px;
+
+  letter-spacing: 2.5px;
+
+  font-weight: 600;
+}
+
+
+.hero-content h1 {
+  margin-top: 15px;
+
+  color: #f7f0df;
+
+  font-family:
+    "Cormorant Garamond",
+    Georgia,
+    serif;
+
+  font-size: 62px;
+
+  line-height: .85;
+
+  font-weight: 500;
+}
+
+
+.hero-content h1 span {
+  color: #d5ad62;
+}
+
+
+.hero-content p {
+  max-width: 430px;
+
+  margin-top: 22px;
+
+  color: #a8c2bd;
+
+  font-size: 13px;
+
+  line-height: 1.8;
+}
+
+
+.gold-btn {
+  margin-top: 25px;
+
+  padding: 13px 21px;
+
+  border: none;
+
+  border-radius: 5px;
+
+  background:
+    linear-gradient(
+      135deg,
+      #e2c47e,
+      #b88a40
+    );
+
+  color: #173b39;
+
+  font-size: 11px;
+
+  font-weight: 700;
+
+  cursor: pointer;
+
+  transition: .25s;
+}
+
+
+.gold-btn:hover {
+  transform: translateY(-2px);
+
+  box-shadow:
+    0 10px 25px rgba(185,139,66,.25);
+}
+
+
+.gold-btn span {
+  margin-left: 8px;
+}
+
+
+.hero-decoration {
+  position: absolute;
+
+  right: 13%;
+
+  color: rgba(224,193,124,.18);
+
+  font-family:
+    "Cormorant Garamond",
+    serif;
+
+  font-size: 270px;
+
+  transform: rotate(20deg);
+}
+
+
+/* =====================================
+   STATS
+===================================== */
+
+.stats-section {
+  display: grid;
+
+  grid-template-columns:
+    repeat(4, 1fr);
+
+  gap: 15px;
+
+  padding: 0 30px;
+}
+
+
+.stat-box {
+  display: flex;
+
+  align-items: center;
+
+  gap: 15px;
+
+  padding: 20px;
+
+  background: white;
+
+  border: 1px solid #e8e3d8;
+
+  border-radius: 10px;
+
+  box-shadow:
+    0 4px 18px rgba(20,50,45,.04);
+}
+
+
+.stat-icon {
+  width: 48px;
+  height: 48px;
+
+  display: flex;
+
+  align-items: center;
+  justify-content: center;
+
+  flex-shrink: 0;
+
+  border-radius: 10px;
+
+  color: #a77a36;
+
+  background: #f7efdf;
+
+  font-family:
+    "Cormorant Garamond",
+    serif;
+
+  font-size: 22px;
+}
+
+
+.stat-box span {
+  display: block;
+
+  color: #89928f;
+
+  font-size: 10px;
+}
+
+
+.stat-box h2 {
+  margin-top: 3px;
+
+  color: #0b3737;
+
+  font-family:
+    "Cormorant Garamond",
+    serif;
+
+  font-size: 25px;
+}
+
+
+.stat-box small {
+  color: #4c9478;
+
+  font-size: 8px;
+}
+
+
+/* =====================================
+   SECTION
+===================================== */
+
+.section {
+  padding: 40px 30px 10px;
+}
+
+
+.section-header {
+  display: flex;
+
+  align-items: flex-end;
+
+  justify-content: space-between;
+
+  margin-bottom: 20px;
+}
+
+
+.section-label {
+  color: #ad803d;
+
+  font-size: 8px;
+
+  letter-spacing: 2px;
+
+  font-weight: 700;
+}
+
+
+.section-header h2,
+.card-heading h2 {
+  margin-top: 5px;
+
+  color: #0a3535;
+
+  font-family:
+    "Cormorant Garamond",
+    Georgia,
+    serif;
+
+  font-size: 29px;
+
+  font-weight: 600;
+}
+
+
+.section-header p {
+  margin-top: 3px;
+
+  color: #8a9390;
+
+  font-size: 10px;
+}
+
+
+.view-btn {
+  padding: 9px 15px;
+
+  border: 1px solid #d9c8a7;
+
+  border-radius: 5px;
+
+  color: #9a6e32;
+
+  background: transparent;
+
+  font-size: 9px;
+
+  font-weight: 600;
+
+  cursor: pointer;
+}
+
+
+/* =====================================
+   JEWELRY GALLERY
+===================================== */
+
+.jewelry-grid {
+  display: grid;
+
+  grid-template-columns:
+    repeat(4, 1fr);
+
+  gap: 18px;
+}
+
+
+.jewelry-card {
+  overflow: hidden;
+
+  background: white;
+
+  border: 1px solid #e6e1d6;
+
+  border-radius: 10px;
+
+  transition:
+    transform .25s,
+    box-shadow .25s;
+}
+
+
+.jewelry-card:hover {
+  transform: translateY(-5px);
+
+  box-shadow:
+    0 15px 35px rgba(24,52,48,.10);
+}
+
+
+.jewelry-image {
+  position: relative;
+
+  height: 260px;
+
+  overflow: hidden;
+
+  background: #eee9dd;
+}
+
+
+.jewelry-image img {
+  width: 100%;
+  height: 100%;
+
+  object-fit: cover;
+
+  transition: transform .5s;
+}
+
+
+.jewelry-card:hover
+.jewelry-image img {
+  transform: scale(1.06);
+}
+
+
+.heart-btn {
+  position: absolute;
+
+  top: 12px;
+  right: 12px;
+
+  width: 34px;
+  height: 34px;
+
+  border: none;
+
+  border-radius: 50%;
+
+  background: rgba(255,255,255,.9);
+
+  color: #735c3a;
+
+  font-size: 18px;
+
+  cursor: pointer;
+}
+
+
+.collection-badge {
+  position: absolute;
+
+  left: 12px;
+  bottom: 12px;
+
+  padding: 5px 9px;
+
+  border-radius: 3px;
+
+  color: white;
+
+  background: rgba(6,51,53,.9);
+
+  font-size: 7px;
+
+  letter-spacing: 1px;
+
+  text-transform: uppercase;
+}
+
+
+.jewelry-info {
+  padding: 16px;
+}
+
+
+.jewelry-info > span {
+  color: #aa7c39;
+
+  font-size: 8px;
+
+  text-transform: uppercase;
+
+  letter-spacing: 1px;
+}
+
+
+.jewelry-info h3 {
+  margin-top: 5px;
+
+  color: #153d3b;
+
+  font-family:
+    "Cormorant Garamond",
+    serif;
+
+  font-size: 19px;
+
+  font-weight: 600;
+}
+
+
+.jewelry-bottom {
+  display: flex;
+
+  align-items: center;
+
+  justify-content: space-between;
+
+  margin-top: 12px;
+}
+
+
+.jewelry-bottom strong {
+  color: #193b39;
+
+  font-size: 11px;
+}
+
+
+.jewelry-bottom button {
+  border: none;
+
+  background: transparent;
+
+  color: #a47636;
+
+  font-size: 9px;
+
+  cursor: pointer;
+}
+
+
+/* =====================================
+   CONTENT GRID
+===================================== */
+
+.content-grid {
+  display: grid;
+
+  grid-template-columns:
+    1.7fr 1fr;
+
+  gap: 18px;
+
+  padding: 35px 30px 0;
+}
+
+
+.dashboard-card {
+  padding: 25px;
+
+  background: white;
+
+  border: 1px solid #e7e2d7;
+
+  border-radius: 10px;
+}
+
+
+.card-heading {
+  display: flex;
+
+  justify-content: space-between;
+
+  align-items: flex-start;
+}
+
+
+.card-heading select {
+  padding: 8px;
+
+  border: 1px solid #e4ded2;
+
+  border-radius: 5px;
+
+  color: #6e7975;
+
+  font-size: 9px;
+
+  outline: none;
+}
+
+
+/* =====================================
+   SALES CHART
+===================================== */
+
+.sales-number {
+  margin-top: 20px;
+
+  color: #103938;
+
+  font-family:
+    "Cormorant Garamond",
+    serif;
+
+  font-size: 31px;
+
+  font-weight: 600;
+}
+
+
+.sales-number span {
+  margin-left: 10px;
+
+  color: #3d9574;
+
+  font-family: Inter, sans-serif;
+
+  font-size: 9px;
+}
+
+
+.fake-chart {
+  position: relative;
+
+  height: 230px;
+
+  margin-top: 15px;
+}
+
+
+.fake-chart svg {
+  width: 100%;
+  height: 190px;
+
+  position: absolute;
+
+  left: 0;
+  top: 0;
+}
+
+
+.chart-lines {
+  position: absolute;
+
+  inset: 0 0 35px;
+}
+
+
+.chart-lines span {
+  position: relative;
+
+  display: block;
+
+  height: 25%;
+
+  border-top: 1px dashed #e9e6df;
+}
+
+
+.chart-labels {
+  position: absolute;
+
+  bottom: 0;
+
+  left: 0;
+  right: 0;
+
+  display: flex;
+
+  justify-content: space-between;
+
+  color: #9ca5a1;
+
+  font-size: 8px;
+}
+
+
+/* =====================================
+   PROMOTION
+===================================== */
+
+.promotion-card {
+  position: relative;
+
+  overflow: hidden;
+
+  min-height: 320px;
+
+  border-radius: 10px;
+
+  background:
+    linear-gradient(
+      135deg,
+      #073334,
+      #0c4948
+    );
+}
+
+
+.promotion-card::before {
+  content: "♢";
+
+  position: absolute;
+
+  right: -20px;
+  bottom: -65px;
+
+  color: rgba(221,189,113,.15);
+
+  font-family:
+    "Cormorant Garamond",
+    serif;
+
+  font-size: 260px;
+
+  transform: rotate(20deg);
+}
+
+
+.promotion-card::after {
+  content: "";
+
+  position: absolute;
+
+  width: 230px;
+  height: 230px;
+
+  right: -80px;
+  top: -90px;
+
+  border: 1px solid rgba(221,189,113,.2);
+
+  border-radius: 50%;
+}
+
+
+.promotion-content {
+  position: relative;
+
+  z-index: 2;
+
+  padding: 35px;
+}
+
+
+.promotion-content > span {
+  color: #d8b66e;
+
+  font-size: 8px;
+
+  letter-spacing: 2px;
+}
+
+
+.promotion-content h2 {
+  margin-top: 17px;
+
+  color: #f4ead4;
+
+  font-family:
+    "Cormorant Garamond",
+    serif;
+
+  font-size: 40px;
+
+  line-height: .9;
+
+  font-weight: 500;
+}
+
+
+.promotion-content p {
+  max-width: 220px;
+
+  margin-top: 18px;
+
+  color: #a9c1bd;
+
+  font-size: 10px;
+
+  line-height: 1.7;
+}
+
+
+/* =====================================
+   ORDERS
+===================================== */
+
+.orders-section {
+  margin: 30px;
+}
+
+
+.orders-table {
+  margin-top: 20px;
+}
+
+
+.table-head,
+.order-row {
+  display: grid;
+
+  grid-template-columns:
+    .8fr 1fr 1.3fr 1fr .8fr;
+
+  gap: 15px;
+
+  align-items: center;
+}
+
+
+.table-head {
+  padding: 10px 0;
+
+  color: #9ca5a1;
+
+  border-bottom: 1px solid #ece9e1;
+
+  font-size: 8px;
+
+  letter-spacing: 1px;
+}
+
+
+.order-row {
+  min-height: 55px;
+
+  border-bottom: 1px solid #f0eee8;
+
+  color: #67726f;
+
+  font-size: 9px;
+}
+
+
+.order-row strong {
+  color: #183c3a;
+}
+
+
+.order-id {
+  color: #a17434;
+
+  font-weight: 600;
+}
+
+
+.status {
+  width: fit-content;
+
+  padding: 5px 9px;
+
+  border-radius: 20px;
+
+  font-size: 7px;
+
+  font-weight: 600;
+}
+
+
+.completed {
+  color: #357b66;
+
+  background: #e6f3ed;
+}
+
+
+.pending {
+  color: #aa7736;
+
+  background: #f8eddd;
+}
+
+
+/* =====================================
+   TABLET
+===================================== */
+
+@media (max-width: 1100px) {
+
+  .stats-section {
+    grid-template-columns:
+      repeat(2, 1fr);
+  }
+
+  .jewelry-grid {
+    grid-template-columns:
+      repeat(2, 1fr);
+  }
+
+  .content-grid {
+    grid-template-columns: 1fr;
+  }
+
+}
+
+
+/* =====================================
+   MOBILE
+===================================== */
+
+@media (max-width: 650px) {
+
+  .hero-section {
+    min-height: 330px;
+
+    padding: 35px 25px;
+
+    border-radius: 0 0 14px 14px;
+  }
+
+
+  .hero-content h1 {
+    font-size: 48px;
+  }
+
+
+  .hero-content p {
+    font-size: 11px;
+  }
+
+
+  .hero-decoration {
+    right: -30px;
+
+    font-size: 190px;
+  }
+
+
+  .stats-section {
+    grid-template-columns: 1fr;
+
+    padding: 0 15px;
+  }
+
+
+  .section {
+    padding: 30px 15px 0;
+  }
+
+
+  .section-header {
+    align-items: flex-start;
+  }
+
+
+  .section-header h2 {
+    font-size: 25px;
+  }
+
+
+  .jewelry-grid {
+    grid-template-columns: 1fr 1fr;
+
+    gap: 10px;
+  }
+
+
+  .jewelry-image {
+    height: 190px;
+  }
+
+
+  .jewelry-info {
+    padding: 11px;
+  }
+
+
+  .jewelry-info h3 {
+    font-size: 16px;
+  }
+
+
+  .jewelry-bottom strong {
+    font-size: 9px;
+  }
+
+
+  .content-grid {
+    padding: 25px 15px 0;
+  }
+
+
+  .dashboard-card {
+    padding: 18px;
+  }
+
+
+  .promotion-card {
+    min-height: 280px;
+  }
+
+
+  .orders-section {
+    margin: 25px 15px;
+  }
+
+
+  .table-head {
+    display: none;
+  }
+
+
+  .order-row {
+    grid-template-columns: 1fr 1fr;
+
+    padding: 12px 0;
+
+    gap: 8px;
+  }
+
+
+  .order-row span:nth-child(3) {
+    grid-column: span 2;
+  }
+
+}

@@ -1,0 +1,1502 @@
+/* =========================================
+   PAGE
+========================================= */
+
+.jewellery-page {
+  min-height: 100vh;
+
+  padding: 35px;
+
+  background: #f6f4ee;
+
+  color: #173b39;
+}
+
+
+/* =========================================
+   HEADER
+========================================= */
+
+.jewellery-header {
+  display: flex;
+
+  align-items: center;
+
+  justify-content: space-between;
+
+  margin-bottom: 28px;
+}
+
+
+.page-label {
+  color: #a77a36;
+
+  font-size: 9px;
+
+  font-weight: 700;
+
+  letter-spacing: 2px;
+}
+
+
+.jewellery-header h1 {
+  margin-top: 5px;
+
+  color: #073637;
+
+  font-family:
+    "Cormorant Garamond",
+    Georgia,
+    serif;
+
+  font-size: 38px;
+
+  font-weight: 600;
+}
+
+
+.jewellery-header p {
+  margin-top: 4px;
+
+  color: #89938f;
+
+  font-size: 11px;
+}
+
+
+/* =========================================
+   ADD BUTTON
+========================================= */
+
+.add-stone-btn {
+  display: flex;
+
+  align-items: center;
+
+  gap: 8px;
+
+  padding: 12px 18px;
+
+  border: none;
+
+  border-radius: 6px;
+
+  color: #173b39;
+
+  background:
+    linear-gradient(
+      135deg,
+      #e1c27b,
+      #b88a40
+    );
+
+  font-size: 10px;
+
+  font-weight: 700;
+
+  cursor: pointer;
+
+  box-shadow:
+    0 5px 15px rgba(160,115,45,.15);
+
+  transition: .2s;
+}
+
+
+.add-stone-btn:hover {
+  transform: translateY(-2px);
+
+  box-shadow:
+    0 8px 20px rgba(160,115,45,.25);
+}
+
+
+.add-stone-btn span {
+  font-size: 17px;
+
+  line-height: 10px;
+}
+
+
+/* =========================================
+   SUMMARY
+========================================= */
+
+.summary-grid {
+  display: grid;
+
+  grid-template-columns:
+    repeat(3, 1fr);
+
+  gap: 18px;
+
+  margin-bottom: 25px;
+}
+
+
+.summary-card {
+  display: flex;
+
+  align-items: center;
+
+  gap: 15px;
+
+  padding: 20px;
+
+  border: 1px solid #e7e2d6;
+
+  border-radius: 10px;
+
+  background: white;
+
+  box-shadow:
+    0 5px 20px rgba(20,50,45,.035);
+}
+
+
+.summary-icon {
+  width: 46px;
+  height: 46px;
+
+  display: flex;
+
+  align-items: center;
+  justify-content: center;
+
+  border-radius: 9px;
+
+  color: #a87935;
+
+  background: #f7efdf;
+
+  font-family:
+    "Cormorant Garamond",
+    serif;
+
+  font-size: 22px;
+}
+
+
+.summary-card span {
+  display: block;
+
+  color: #8b9491;
+
+  font-size: 9px;
+}
+
+
+.summary-card strong {
+  display: block;
+
+  margin-top: 3px;
+
+  color: #103937;
+
+  font-family:
+    "Cormorant Garamond",
+    serif;
+
+  font-size: 25px;
+}
+
+
+/* =========================================
+   TABLE CARD
+========================================= */
+
+.stone-card {
+  overflow: hidden;
+
+  border: 1px solid #e5e0d5;
+
+  border-radius: 12px;
+
+  background: white;
+
+  box-shadow:
+    0 6px 25px rgba(20,50,45,.04);
+}
+
+
+.stone-card-header {
+  display: flex;
+
+  align-items: center;
+
+  justify-content: space-between;
+
+  padding: 25px 25px 20px;
+
+  border-bottom: 1px solid #eeeae2;
+}
+
+
+.section-label {
+  color: #a77a36;
+
+  font-size: 8px;
+
+  letter-spacing: 1.8px;
+
+  font-weight: 700;
+}
+
+
+.stone-card-header h2 {
+  margin-top: 5px;
+
+  color: #0a3736;
+
+  font-family:
+    "Cormorant Garamond",
+    Georgia,
+    serif;
+
+  font-size: 25px;
+
+  font-weight: 600;
+}
+
+
+.stone-card-header p {
+  margin-top: 3px;
+
+  color: #929a97;
+
+  font-size: 9px;
+}
+
+
+.record-count {
+  padding: 7px 12px;
+
+  border: 1px solid #e6dbc7;
+
+  border-radius: 20px;
+
+  color: #9b7137;
+
+  background: #fbf7ed;
+
+  font-size: 8px;
+
+  font-weight: 600;
+}
+
+
+/* =========================================
+   TABLE
+========================================= */
+
+.table-wrapper {
+  width: 100%;
+
+  overflow-x: auto;
+}
+
+
+.stone-table {
+  width: 100%;
+
+  min-width: 850px;
+
+  border-collapse: collapse;
+}
+
+
+.stone-table thead {
+  background: #f8f6f0;
+}
+
+
+.stone-table th {
+  padding: 14px 18px;
+
+  color: #87918d;
+
+  border-bottom: 1px solid #e7e3da;
+
+  text-align: left;
+
+  font-size: 8px;
+
+  font-weight: 700;
+
+  letter-spacing: .7px;
+
+  text-transform: uppercase;
+}
+
+
+.stone-table td {
+  padding: 13px 18px;
+
+  border-bottom: 1px solid #efede7;
+
+  color: #5e6a67;
+
+  font-size: 10px;
+
+  vertical-align: middle;
+}
+
+
+.stone-table tbody tr {
+  transition: background .2s;
+}
+
+
+.stone-table tbody tr:not(.grand-total-row):hover {
+  background: #fcfbf7;
+}
+
+
+/* =========================================
+   ROW NUMBER
+========================================= */
+
+.row-number {
+  display: flex;
+
+  align-items: center;
+
+  justify-content: center;
+
+  width: 28px;
+  height: 28px;
+
+  border-radius: 50%;
+
+  color: #a57a39;
+
+  background: #f7efdf;
+
+  font-size: 8px;
+
+  font-weight: 700;
+}
+
+
+/* =========================================
+   SELECT
+========================================= */
+
+.stone-table select {
+  width: 150px;
+
+  padding: 9px 10px;
+
+  border: 1px solid #dedbd2;
+
+  border-radius: 5px;
+
+  outline: none;
+
+  color: #354946;
+
+  background: white;
+
+  font-family: Inter, sans-serif;
+
+  font-size: 9px;
+
+  cursor: pointer;
+}
+
+
+.stone-table select:focus {
+  border-color: #bd9551;
+
+  box-shadow:
+    0 0 0 2px rgba(189,149,81,.08);
+}
+
+
+/* =========================================
+   NUMBER INPUT
+========================================= */
+
+.stone-table input {
+  width: 90px;
+
+  padding: 9px 10px;
+
+  border: 1px solid #dedbd2;
+
+  border-radius: 5px;
+
+  outline: none;
+
+  color: #29413f;
+
+  background: white;
+
+  font-family: Inter, sans-serif;
+
+  font-size: 10px;
+}
+
+
+.stone-table input:focus {
+  border-color: #bd9551;
+
+  box-shadow:
+    0 0 0 2px rgba(189,149,81,.08);
+}
+
+
+/* Remove number arrows */
+
+.stone-table input::-webkit-inner-spin-button,
+.stone-table input::-webkit-outer-spin-button {
+  opacity: 1;
+}
+
+
+/* =========================================
+   PRICE
+========================================= */
+
+.price-input {
+  display: flex;
+
+  align-items: center;
+}
+
+
+.price-input span {
+  height: 33px;
+
+  display: flex;
+
+  align-items: center;
+
+  padding: 0 8px;
+
+  border: 1px solid #dedbd2;
+
+  border-right: none;
+
+  border-radius: 5px 0 0 5px;
+
+  color: #a57a39;
+
+  background: #faf8f2;
+
+  font-size: 10px;
+}
+
+
+.price-input input {
+  width: 105px;
+
+  border-radius: 0 5px 5px 0;
+}
+
+
+/* =========================================
+   TOTAL
+========================================= */
+
+.row-total {
+  color: #123c3a;
+
+  font-size: 11px;
+
+  font-weight: 700;
+}
+
+
+/* =========================================
+   DELETE
+========================================= */
+
+.delete-btn {
+  width: 32px;
+  height: 32px;
+
+  border: 1px solid #eadbd6;
+
+  border-radius: 6px;
+
+  color: #c06c5f;
+
+  background: #fff8f6;
+
+  cursor: pointer;
+
+  transition: .2s;
+}
+
+
+.delete-btn:hover {
+  color: white;
+
+  background: #c96d61;
+
+  border-color: #c96d61;
+}
+
+
+/* =========================================
+   GRAND TOTAL
+========================================= */
+
+.grand-total-row {
+  background:
+    linear-gradient(
+      90deg,
+      #f8f5ec,
+      #fcfaf5
+    );
+}
+
+
+.grand-total-row td {
+  padding-top: 17px;
+
+  padding-bottom: 17px;
+
+  border-bottom: none;
+}
+
+
+.grand-total-label {
+  color: #073636 !important;
+
+  font-family:
+    "Cormorant Garamond",
+    Georgia,
+    serif;
+
+  font-size: 18px !important;
+
+  font-weight: 700 !important;
+
+  text-align: right;
+}
+
+
+.grand-count {
+  color: #9b7137 !important;
+
+  font-size: 12px !important;
+
+  font-weight: 700;
+}
+
+
+.grand-total {
+  color: #9b7137 !important;
+
+  font-family:
+    "Cormorant Garamond",
+    Georgia,
+    serif;
+
+  font-size: 20px !important;
+
+  font-weight: 700;
+}
+
+
+/* =========================================
+   FOOTER
+========================================= */
+
+.table-footer {
+  display: flex;
+
+  align-items: center;
+
+  justify-content: space-between;
+
+  padding: 17px 25px;
+
+  background: #fbfaf6;
+
+  border-top: 1px solid #eeeae2;
+}
+
+
+.table-footer > span {
+  color: #929b98;
+
+  font-size: 8px;
+}
+
+
+.footer-total {
+  display: flex;
+
+  align-items: center;
+
+  gap: 15px;
+}
+
+
+.footer-total span {
+  color: #697572;
+
+  font-size: 9px;
+}
+
+
+.footer-total strong {
+  color: #a47636;
+
+  font-family:
+    "Cormorant Garamond",
+    serif;
+
+  font-size: 20px;
+}
+
+
+/* =========================================
+   TABLET
+========================================= */
+
+@media (max-width: 900px) {
+
+  .jewellery-page {
+    padding: 25px;
+  }
+
+  .summary-grid {
+    grid-template-columns:
+      1fr 1fr;
+  }
+
+}
+
+
+/* =========================================
+   MOBILE
+========================================= */
+
+@media (max-width: 600px) {
+
+  .jewellery-page {
+    padding: 18px 12px;
+  }
+
+
+  .jewellery-header {
+    align-items: flex-start;
+
+    gap: 15px;
+  }
+
+
+  .jewellery-header h1 {
+    font-size: 30px;
+  }
+
+
+  .jewellery-header p {
+    max-width: 230px;
+
+    line-height: 1.5;
+  }
+
+
+  .add-stone-btn {
+    padding: 10px 13px;
+
+    white-space: nowrap;
+  }
+
+
+  .summary-grid {
+    grid-template-columns: 1fr;
+
+    gap: 10px;
+  }
+
+
+  .stone-card-header {
+    align-items: flex-start;
+
+    gap: 10px;
+
+    padding: 18px;
+  }
+
+
+  .record-count {
+    white-space: nowrap;
+  }
+
+
+  .table-footer {
+    align-items: flex-start;
+
+    flex-direction: column;
+
+    gap: 15px;
+
+    padding: 15px 18px;
+  }
+
+
+  .footer-total {
+    width: 100%;
+
+    justify-content: space-between;
+  }
+
+}
+/* =========================================
+   HEADER ACTIONS
+========================================= */
+
+.header-actions {
+  display: flex;
+
+  align-items: center;
+
+  gap: 10px;
+}
+
+
+/* =========================================
+   PRINT BUTTON
+========================================= */
+
+.print-btn {
+  display: flex;
+
+  align-items: center;
+
+  gap: 7px;
+
+  padding: 11px 16px;
+
+  border: 1px solid #d8c6a5;
+
+  border-radius: 6px;
+
+  color: #8e672f;
+
+  background: white;
+
+  font-size: 10px;
+
+  font-weight: 600;
+
+  cursor: pointer;
+
+  transition: all .2s;
+}
+
+
+.print-btn:hover {
+  color: #173b39;
+
+  background: #faf6ed;
+
+  border-color: #b99252;
+
+  transform: translateY(-1px);
+}
+/* =========================================
+   PRINT STYLES
+========================================= */
+
+@media print {
+
+  /* -----------------------------------------
+     Hide unnecessary UI
+  ----------------------------------------- */
+
+  body {
+    background: white !important;
+
+    margin: 0;
+
+    padding: 0;
+  }
+
+
+  .jewellery-page {
+    padding: 15px;
+
+    background: white !important;
+
+    min-height: auto;
+  }
+
+
+  /* Hide application navigation */
+
+  nav,
+  header,
+  .navbar {
+    display: none !important;
+  }
+
+
+  /* Hide buttons */
+
+  .header-actions {
+    display: none !important;
+  }
+
+
+  /* Hide summary cards */
+
+  .summary-grid {
+    display: none !important;
+  }
+
+
+  /* Hide table footer */
+
+  .table-footer {
+    display: none !important;
+  }
+
+
+  /* -----------------------------------------
+     Page Header
+  ----------------------------------------- */
+
+  .jewellery-header {
+    margin-bottom: 25px;
+
+    display: block;
+
+    text-align: center;
+  }
+
+
+  .page-label {
+    color: #8b672f !important;
+
+    font-size: 10px;
+  }
+
+
+  .jewellery-header h1 {
+    margin-top: 5px;
+
+    color: #073637 !important;
+
+    font-size: 32px;
+  }
+
+
+  .jewellery-header p {
+    color: #555 !important;
+
+    font-size: 10px;
+  }
+
+
+  /* -----------------------------------------
+     Table Card
+  ----------------------------------------- */
+
+  .stone-card {
+    border: 1px solid #ccc;
+
+    box-shadow: none;
+
+    border-radius: 0;
+  }
+
+
+  .stone-card-header {
+    padding: 15px;
+
+    border-bottom: 1px solid #bbb;
+  }
+
+
+  .stone-card-header h2 {
+    color: #073637 !important;
+
+    font-size: 22px;
+  }
+
+
+  .stone-card-header p {
+    color: #555 !important;
+  }
+
+
+  .record-count {
+    color: #555 !important;
+
+    border: 1px solid #ccc;
+
+    background: white !important;
+  }
+
+
+  /* -----------------------------------------
+     Table
+  ----------------------------------------- */
+
+  .table-wrapper {
+    overflow: visible;
+  }
+
+
+  .stone-table {
+    width: 100%;
+
+    min-width: 0;
+
+    border-collapse: collapse;
+  }
+
+
+  .stone-table th {
+    color: #222 !important;
+
+    background: #f2f2f2 !important;
+
+    border: 1px solid #aaa;
+
+    padding: 9px;
+
+    font-size: 9px;
+  }
+
+
+  .stone-table td {
+    color: #222 !important;
+
+    border: 1px solid #ccc;
+
+    padding: 9px;
+
+    font-size: 9px;
+  }
+
+
+  /* -----------------------------------------
+     Make inputs look like normal text
+  ----------------------------------------- */
+
+  .stone-table input,
+  .stone-table select {
+    appearance: none;
+
+    border: none;
+
+    padding: 0;
+
+    width: auto;
+
+    background: transparent;
+
+    color: #222 !important;
+
+    font-size: 9px;
+
+    outline: none;
+  }
+
+
+  .price-input {
+    display: inline-flex;
+  }
+
+
+  .price-input span {
+    border: none;
+
+    padding: 0;
+
+    background: transparent;
+
+    color: #222 !important;
+  }
+
+
+  .price-input input {
+    width: auto;
+  }
+
+
+  /* -----------------------------------------
+     Hide Delete Button
+  ----------------------------------------- */
+
+  .delete-btn {
+    display: none !important;
+  }
+
+
+  /* -----------------------------------------
+     Grand Total
+  ----------------------------------------- */
+
+  .grand-total-row {
+    background: #f2f2f2 !important;
+  }
+
+
+  .grand-total-label {
+    color: #111 !important;
+
+    font-size: 14px !important;
+  }
+
+
+  .grand-total {
+    color: #111 !important;
+
+    font-size: 15px !important;
+  }
+
+
+  /* -----------------------------------------
+     Don't split table rows
+  ----------------------------------------- */
+
+  .stone-table tr {
+    page-break-inside: avoid;
+
+    break-inside: avoid;
+  }
+
+
+  /* -----------------------------------------
+     Print Page
+  ----------------------------------------- */
+
+  @page {
+    size: A4 landscape;
+
+    margin: 12mm;
+  }
+
+}
+/* =========================================================
+   NORMAL SCREEN
+========================================================= */
+
+/*
+   VERY IMPORTANT:
+   Print content must NEVER be visible on normal screen.
+*/
+
+.print-content {
+  display: none !important;
+}
+
+
+/* =========================================================
+   PRINT VERSION
+========================================================= */
+
+@media print {
+
+  /* -------------------------------------------------------
+     Hide entire normal React application
+  ------------------------------------------------------- */
+
+  .screen-content {
+    display: none !important;
+  }
+
+
+  /* -------------------------------------------------------
+     Show ONLY print content
+  ------------------------------------------------------- */
+
+  .print-content {
+    display: block !important;
+
+    width: 100%;
+
+    margin: 0;
+
+    padding: 0;
+
+    background: #ffffff !important;
+
+    color: #000000 !important;
+  }
+
+
+  /* -------------------------------------------------------
+     Main page
+  ------------------------------------------------------- */
+
+  .jewellery-page {
+    width: 100% !important;
+
+    min-height: 0 !important;
+
+    margin: 0 !important;
+
+    padding: 0 !important;
+
+    background: white !important;
+  }
+
+
+  /* =======================================================
+     COMPANY HEADER
+  ======================================================= */
+
+  .print-company-header {
+    display: block !important;
+
+    width: 100%;
+
+    margin: 0 0 18px 0;
+
+    padding: 0;
+
+    text-align: center;
+  }
+
+
+  .print-company-header h1 {
+    margin: 0;
+
+    padding: 0;
+
+    color: #123b39 !important;
+
+    font-family:
+      Georgia,
+      "Times New Roman",
+      serif;
+
+    font-size: 24px;
+
+    font-weight: bold;
+  }
+
+
+  .print-company-header p {
+    margin: 4px 0 8px;
+
+    padding: 0;
+
+    color: #8d6932 !important;
+
+    font-size: 9px;
+
+    letter-spacing: 2px;
+
+    font-weight: bold;
+  }
+
+
+  .print-line {
+    width: 100%;
+
+    height: 1px;
+
+    margin: 8px 0;
+
+    background: #b18a4a !important;
+  }
+
+
+  .print-company-header h2 {
+    margin: 6px 0 3px;
+
+    color: #222 !important;
+
+    font-family:
+      Georgia,
+      "Times New Roman",
+      serif;
+
+    font-size: 17px;
+
+    font-weight: bold;
+  }
+
+
+  .print-company-header span {
+    color: #555 !important;
+
+    font-size: 8px;
+  }
+
+
+  /* =======================================================
+     SUMMARY
+  ======================================================= */
+
+  .print-summary {
+    display: grid !important;
+
+    grid-template-columns:
+      repeat(3, 1fr);
+
+    width: 100%;
+
+    margin-bottom: 15px;
+
+    gap: 8px;
+  }
+
+
+  .print-summary > div {
+    padding: 8px;
+
+    border: 1px solid #aaa;
+
+    text-align: center;
+
+    background: #fff !important;
+  }
+
+
+  .print-summary span {
+    display: block;
+
+    margin-bottom: 3px;
+
+    color: #555 !important;
+
+    font-size: 7px;
+
+    text-transform: uppercase;
+  }
+
+
+  .print-summary strong {
+    display: block;
+
+    color: #111 !important;
+
+    font-size: 12px;
+  }
+
+
+  /* =======================================================
+     PRINT TABLE
+  ======================================================= */
+
+  .print-table {
+    display: table !important;
+
+    width: 100% !important;
+
+    margin: 0;
+
+    padding: 0;
+
+    border-collapse: collapse;
+
+    border-spacing: 0;
+
+    table-layout: fixed;
+
+    font-family:
+      Arial,
+      Helvetica,
+      sans-serif;
+  }
+
+
+  .print-table thead {
+    display: table-header-group;
+  }
+
+
+  .print-table tbody {
+    display: table-row-group;
+  }
+
+
+  .print-table tr {
+    display: table-row;
+
+    page-break-inside: avoid;
+
+    break-inside: avoid;
+  }
+
+
+  .print-table th {
+    padding: 8px 7px;
+
+    border: 1px solid #777;
+
+    background: #eeeeee !important;
+
+    color: #111 !important;
+
+    font-size: 8px;
+
+    font-weight: bold;
+
+    text-align: left;
+  }
+
+
+  .print-table td {
+    padding: 8px 7px;
+
+    border: 1px solid #999;
+
+    background: #ffffff !important;
+
+    color: #111 !important;
+
+    font-size: 8px;
+  }
+
+
+  /* =======================================================
+     TABLE COLUMN WIDTH
+  ======================================================= */
+
+  .print-table th:nth-child(1),
+  .print-table td:nth-child(1) {
+    width: 7%;
+
+    text-align: center;
+  }
+
+
+  .print-table th:nth-child(2),
+  .print-table td:nth-child(2) {
+    width: 25%;
+  }
+
+
+  .print-table th:nth-child(3),
+  .print-table td:nth-child(3) {
+    width: 20%;
+  }
+
+
+  .print-table th:nth-child(4),
+  .print-table td:nth-child(4) {
+    width: 15%;
+
+    text-align: center;
+  }
+
+
+  .print-table th:nth-child(5),
+  .print-table td:nth-child(5) {
+    width: 16%;
+
+    text-align: right;
+  }
+
+
+  .print-table th:nth-child(6),
+  .print-table td:nth-child(6) {
+    width: 17%;
+
+    text-align: right;
+  }
+
+
+  /* =======================================================
+     GRAND TOTAL
+  ======================================================= */
+
+  .print-grand-total {
+    page-break-inside: avoid;
+
+    break-inside: avoid;
+  }
+
+
+  .print-grand-total td {
+    padding: 10px 7px;
+
+    border: 1px solid #777;
+
+    background: #eeeeee !important;
+
+    color: #111 !important;
+
+    font-size: 9px;
+
+    font-weight: bold;
+  }
+
+
+  .print-grand-total td:first-child {
+    text-align: right;
+  }
+
+
+  .print-grand-total td:last-child {
+    text-align: right;
+
+    font-size: 11px;
+  }
+
+
+  /* =======================================================
+     FOOTER
+  ======================================================= */
+
+  .print-footer {
+    display: flex !important;
+
+    align-items: flex-start;
+
+    justify-content: space-between;
+
+    width: 100%;
+
+    margin-top: 15px;
+
+    padding-top: 8px;
+
+    border-top: 1px solid #999;
+
+    color: #444 !important;
+
+    font-size: 7px;
+  }
+
+
+  .print-footer strong {
+    color: #111 !important;
+  }
+
+
+  .print-footer span {
+    margin-left: 5px;
+
+    color: #111 !important;
+
+    font-weight: bold;
+  }
+
+
+  /* =======================================================
+     A4 PRINT SETTINGS
+  ======================================================= */
+
+  @page {
+    size: A4 landscape;
+
+    margin: 10mm;
+  }
+
+
+  html,
+  body {
+    width: 100%;
+
+    margin: 0;
+
+    padding: 0;
+
+    background: white !important;
+  }
+
+}

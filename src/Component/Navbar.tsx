@@ -1,0 +1,142 @@
+import { useState } from "react";
+import { NavLink, useNavigate } from "react-router-dom";
+import "./Navbar.css";
+
+const Navbar = () => {
+  const [menuOpen, setMenuOpen] = useState(false);
+  const navigate = useNavigate();
+
+  const handleLogout = () => {
+    // Clear authentication data here
+    localStorage.removeItem("token");
+
+    navigate("/");
+  };
+
+  return (
+    <nav className="navbar">
+      <div className="navbar-container">
+
+        {/* Logo */}
+        <NavLink to="/dashboard" className="navbar-logo">
+          <span className="logo-mark">C</span>
+          <span className="logo-text">DevFlow</span>
+        </NavLink>
+
+        {/* Desktop Navigation */}
+        <div className={`nav-menu ${menuOpen ? "active" : ""}`}>
+          <NavLink
+            to="/dashboard"
+            className={({ isActive }) =>
+              `nav-link ${isActive ? "active" : ""}`
+            }
+            onClick={() => setMenuOpen(false)}
+          >
+            <span>⌂</span>
+            Dashboard
+          </NavLink>
+          <NavLink
+            to="/JewelleryMaking"
+            className={({ isActive }) =>
+              `nav-link ${isActive ? "active" : ""}`
+            }
+            onClick={() => setMenuOpen(false)}
+          >
+            <span>▣</span>
+            JewelleryMaking
+          </NavLink>
+
+          <NavLink
+            to="/users"
+            className={({ isActive }) =>
+              `nav-link ${isActive ? "active" : ""}`
+            }
+            onClick={() => setMenuOpen(false)}
+          >
+            <span>♙</span>
+            Users
+          </NavLink>
+
+          <NavLink
+            to="/reports"
+            className={({ isActive }) =>
+              `nav-link ${isActive ? "active" : ""}`
+            }
+            onClick={() => setMenuOpen(false)}
+          >
+            <span>▤</span>
+            Reports
+          </NavLink>
+        </div>
+
+        {/* Right Side */}
+        <div className="navbar-right">
+
+          {/* Search */}
+          <div className="nav-search">
+            <span>⌕</span>
+            <input
+              type="text"
+              placeholder="Search..."
+            />
+          </div>
+
+          {/* Notification */}
+          <button
+            className="notification-btn"
+            aria-label="Notifications"
+          >
+            ♧
+            <span className="notification-badge">3</span>
+          </button>
+
+          {/* User */}
+          <div className="user-menu">
+            <div className="user-avatar">
+              SD
+            </div>
+
+            <div className="user-info">
+              <strong>Sourav Dey</strong>
+              <span>Administrator</span>
+            </div>
+
+            <button className="user-arrow">
+              ▾
+            </button>
+
+            <div className="profile-dropdown">
+              <NavLink to="/profile">
+                👤 Profile
+              </NavLink>
+
+              <NavLink to="/settings">
+                ⚙ Settings
+              </NavLink>
+
+              <hr />
+
+              <button onClick={handleLogout}>
+                ⇥ Logout
+              </button>
+            </div>
+          </div>
+
+          {/* Mobile Menu */}
+          <button
+            className="hamburger"
+            onClick={() => setMenuOpen(!menuOpen)}
+            aria-label="Toggle menu"
+          >
+            <span></span>
+            <span></span>
+            <span></span>
+          </button>
+
+        </div>
+      </div>
+    </nav>
+  );
+};
+
+export default Navbar;
