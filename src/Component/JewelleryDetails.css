@@ -1,0 +1,785 @@
+/* =========================================================
+   JEWELLERY DETAILS PAGE
+   ========================================================= */
+
+* {
+  box-sizing: border-box;
+}
+
+.jewellery-page {
+  min-height: 100vh;
+  padding: 24px;
+  background: #f7f5ef;
+  color: #142033;
+  font-family:
+    Inter,
+    Arial,
+    Helvetica,
+    sans-serif;
+}
+
+
+/* =========================================================
+   PAGE HEADER
+   ========================================================= */
+
+.page-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 20px;
+  margin-bottom: 20px;
+}
+
+.page-eyebrow,
+.section-eyebrow {
+  font-size: 8px;
+  letter-spacing: 1.8px;
+  font-weight: 700;
+  color: #b58a42;
+  text-transform: uppercase;
+}
+
+.page-header h1 {
+  margin: 5px 0 5px;
+  font-family:
+    Georgia,
+    "Times New Roman",
+    serif;
+  font-size: 26px;
+  color: #10253b;
+}
+
+.page-header p {
+  margin: 0;
+  color: #7a7f87;
+  font-size: 11px;
+}
+
+
+/* =========================================================
+   HEADER BUTTONS
+   ========================================================= */
+
+.header-actions {
+  display: flex;
+  gap: 8px;
+}
+
+.print-button,
+.add-button {
+  height: 34px;
+  padding: 0 14px;
+  border-radius: 5px;
+  font-size: 10px;
+  cursor: pointer;
+  font-weight: 600;
+}
+
+.print-button {
+  background: white;
+  border: 1px solid #d9c59d;
+  color: #6f5527;
+}
+
+.print-button:hover {
+  background: #fffaf0;
+}
+
+.add-button {
+  border: 1px solid #c49a4a;
+  background: #c49a4a;
+  color: white;
+}
+
+.add-button:hover {
+  background: #a97d2e;
+}
+
+
+/* =========================================================
+   SUMMARY CARDS
+   ========================================================= */
+
+.summary-cards {
+  display: grid;
+  grid-template-columns:
+    repeat(3, 1fr);
+
+  gap: 10px;
+
+  margin-bottom: 14px;
+}
+
+.summary-card {
+  min-height: 72px;
+
+  background: white;
+
+  border:
+    1px solid #e1ddd4;
+
+  border-radius: 6px;
+
+  padding: 13px;
+
+  display: flex;
+
+  align-items: center;
+
+  gap: 11px;
+
+  box-shadow:
+    0 1px 2px
+    rgba(0, 0, 0, 0.03);
+}
+
+.summary-icon {
+  width: 34px;
+  height: 34px;
+
+  display: flex;
+
+  align-items: center;
+  justify-content: center;
+
+  border-radius: 6px;
+
+  background: #fbf4e5;
+
+  color: #b8862e;
+
+  font-size: 13px;
+}
+
+.summary-card span {
+  display: block;
+
+  font-size: 8px;
+
+  color: #7c8188;
+
+  margin-bottom: 3px;
+}
+
+.summary-card strong {
+  display: block;
+
+  font-family:
+    Georgia,
+    "Times New Roman",
+    serif;
+
+  font-size: 15px;
+
+  color: #142033;
+}
+
+
+/* =========================================================
+   TABLE CARD
+   ========================================================= */
+
+.table-card {
+  background: white;
+
+  border:
+    1px solid #dfdbd2;
+
+  border-radius: 6px;
+
+  overflow: hidden;
+
+  box-shadow:
+    0 1px 3px
+    rgba(0, 0, 0, 0.03);
+}
+
+
+/* =========================================================
+   TABLE HEADER
+   ========================================================= */
+
+.table-header {
+  min-height: 68px;
+
+  padding:
+    14px 16px;
+
+  display: flex;
+
+  justify-content: space-between;
+
+  align-items: center;
+
+  border-bottom:
+    1px solid #e4e0d8;
+}
+
+.table-header h2 {
+  margin: 3px 0;
+
+  font-family:
+    Georgia,
+    "Times New Roman",
+    serif;
+
+  font-size: 17px;
+
+  color: #13253a;
+}
+
+.table-header p {
+  margin: 0;
+
+  font-size: 8px;
+
+  color: #85898f;
+}
+
+.record-count {
+  padding:
+    7px 11px;
+
+  border:
+    1px solid #ddcba6;
+
+  border-radius: 15px;
+
+  color: #73592c;
+
+  font-size: 8px;
+
+  white-space: nowrap;
+}
+
+
+/* =========================================================
+   TABLE WRAPPER
+   ========================================================= */
+
+.table-wrapper {
+  width: 100%;
+
+  overflow-x: auto;
+}
+
+
+/* =========================================================
+   MAIN TABLE
+   ========================================================= */
+
+.stone-table {
+  width: 100%;
+
+  border-collapse:
+    collapse;
+
+  table-layout: fixed;
+
+  min-width: 850px;
+}
+
+.stone-table th {
+  height: 34px;
+
+  padding:
+    5px 4px;
+
+  background: #faf8f3;
+
+  border-bottom:
+    1px solid #ded9cf;
+
+  color: #7c756a;
+
+  font-size: 7px;
+
+  text-transform:
+    uppercase;
+
+  letter-spacing: 0.4px;
+
+  font-weight: 700;
+
+  text-align: center;
+}
+
+.stone-table td {
+  height: 72px;
+
+  padding:
+    6px 5px;
+
+  border-bottom:
+    1px solid #e7e3dc;
+
+  text-align: center;
+
+  vertical-align: middle;
+
+  font-size: 9px;
+
+  color: #263244;
+}
+
+
+/* =========================================================
+   COLUMN WIDTHS
+   ========================================================= */
+
+.stone-table th:nth-child(1) {
+  width: 5%;
+}
+
+.stone-table th:nth-child(2) {
+  width: 11%;
+}
+
+.stone-table th:nth-child(3) {
+  width: 16%;
+}
+
+.stone-table th:nth-child(4) {
+  width: 12%;
+}
+
+.stone-table th:nth-child(5) {
+  width: 14%;
+}
+
+.stone-table th:nth-child(6) {
+  width: 8%;
+}
+
+.stone-table th:nth-child(7) {
+  width: 13%;
+}
+
+.stone-table th:nth-child(8) {
+  width: 13%;
+}
+
+.stone-table th:nth-child(9) {
+  width: 8%;
+}
+
+
+/* =========================================================
+   SERIAL
+   ========================================================= */
+
+.serial-cell {
+  color: #b18b4b !important;
+
+  font-size: 8px !important;
+
+  font-weight: 700;
+}
+
+
+/* =========================================================
+   PHOTO
+   ========================================================= */
+
+.photo-cell {
+  position: relative;
+}
+
+.photo-container {
+  width: 55px;
+  height: 55px;
+
+  margin: auto;
+
+  position: relative;
+}
+
+.jewellery-photo {
+  width: 55px;
+  height: 55px;
+
+  display: block;
+
+  object-fit: cover;
+
+  border:
+    1px solid #d8d3c9;
+
+  border-radius: 4px;
+
+  background: #f5f5f5;
+}
+
+.photo-change-button {
+  position: absolute;
+
+  right: -6px;
+
+  bottom: -6px;
+
+  width: 19px;
+  height: 19px;
+
+  border:
+    1px solid #cdbb96;
+
+  border-radius: 50%;
+
+  background: white;
+
+  color: #86672f;
+
+  font-size: 9px;
+
+  cursor: pointer;
+
+  display: flex;
+
+  align-items: center;
+  justify-content: center;
+
+  padding: 0;
+}
+
+.photo-change-button:hover {
+  background: #fff8e9;
+}
+
+.hidden-file-input {
+  display: none;
+}
+
+
+/* =========================================================
+   SELECT
+   ========================================================= */
+
+.stone-table select {
+  width: 100%;
+
+  height: 30px;
+
+  padding:
+    0 25px 0 8px;
+
+  border:
+    1px solid #d7dce3;
+
+  border-radius: 4px;
+
+  background: white;
+
+  color: #293647;
+
+  font-size: 9px;
+
+  outline: none;
+}
+
+.stone-table select:focus {
+  border-color: #b7924f;
+}
+
+
+/* =========================================================
+   NUMBER INPUT
+   ========================================================= */
+
+.number-input {
+  width: 100%;
+
+  height: 30px;
+
+  display: flex;
+
+  align-items: center;
+
+  border:
+    1px solid #d7dce3;
+
+  border-radius: 4px;
+
+  overflow: hidden;
+
+  background: white;
+}
+
+.number-input input {
+  width: 100%;
+
+  min-width: 0;
+
+  height: 100%;
+
+  border: 0;
+
+  outline: none;
+
+  padding-left: 7px;
+
+  font-size: 9px;
+}
+
+.number-input span {
+  padding-right: 7px;
+
+  color: #888;
+
+  font-size: 8px;
+}
+
+
+/* =========================================================
+   COUNT INPUT
+   ========================================================= */
+
+.small-number-input {
+  width: 60px;
+
+  height: 30px;
+
+  border:
+    1px solid #d7dce3;
+
+  border-radius: 4px;
+
+  padding:
+    0 7px;
+
+  text-align: center;
+
+  font-size: 9px;
+
+  outline: none;
+}
+
+
+/* =========================================================
+   PRICE INPUT
+   ========================================================= */
+
+.price-input {
+  height: 30px;
+
+  width: 100%;
+
+  display: flex;
+
+  align-items: center;
+
+  border:
+    1px solid #d7dce3;
+
+  border-radius: 4px;
+
+  overflow: hidden;
+
+  background: white;
+}
+
+.price-input span {
+  padding-left: 7px;
+
+  color: #8c8c8c;
+
+  font-size: 8px;
+}
+
+.price-input input {
+  width: 100%;
+
+  min-width: 0;
+
+  height: 100%;
+
+  border: 0;
+
+  outline: none;
+
+  padding:
+    0 6px;
+
+  font-size: 9px;
+}
+
+
+/* =========================================================
+   TOTAL PRICE
+   ========================================================= */
+
+.total-price-cell {
+  color: #936c24 !important;
+
+  font-weight: 700;
+
+  font-size: 9px !important;
+
+  white-space: nowrap;
+}
+
+
+/* =========================================================
+   DELETE
+   ========================================================= */
+
+.delete-button {
+  width: 28px;
+  height: 28px;
+
+  border:
+    1px solid #e0d6cc;
+
+  border-radius: 4px;
+
+  background: #fffafa;
+
+  color: #9b7065;
+
+  cursor: pointer;
+
+  font-size: 11px;
+}
+
+.delete-button:hover {
+  background: #fff0ec;
+
+  border-color: #c89a8d;
+}
+
+
+/* =========================================================
+   TABLE FOOTER
+   ========================================================= */
+
+.stone-table tfoot td {
+  height: 38px;
+
+  background: #faf9f6;
+
+  border-top:
+    1px solid #d9d3c8;
+
+  border-bottom: 0;
+
+  font-size: 9px;
+
+  font-weight: 600;
+}
+
+.grand-total-label {
+  text-align: right !important;
+
+  padding-right: 20px !important;
+
+  font-family:
+    Georgia,
+    "Times New Roman",
+    serif;
+
+  font-weight: 700 !important;
+}
+
+.grand-total-count {
+  color: #86672f;
+}
+
+.grand-total-value {
+  color: #a97923;
+
+  font-family:
+    Georgia,
+    "Times New Roman",
+    serif;
+
+  font-weight: 700 !important;
+}
+
+
+/* =========================================================
+   BOTTOM FOOTER
+   ========================================================= */
+
+.table-footer {
+  min-height: 42px;
+
+  padding:
+    10px 14px;
+
+  display: flex;
+
+  justify-content: space-between;
+
+  align-items: center;
+
+  border-top:
+    1px solid #e3dfd7;
+
+  font-size: 8px;
+
+  color: #777b80;
+}
+
+.table-footer strong {
+  margin-left: 6px;
+
+  color: #a97923;
+
+  font-family:
+    Georgia,
+    "Times New Roman",
+    serif;
+
+  font-size: 11px;
+}
+
+
+/* =========================================================
+   RESPONSIVE
+   ========================================================= */
+
+@media (max-width: 900px) {
+
+  .jewellery-page {
+    padding: 14px;
+  }
+
+  .page-header {
+    align-items: flex-start;
+
+    flex-direction: column;
+  }
+
+  .header-actions {
+    width: 100%;
+  }
+
+  .print-button,
+  .add-button {
+    flex: 1;
+  }
+
+  .summary-cards {
+    grid-template-columns:
+      1fr;
+  }
+
+}
+
+
+/* =========================================================
+   PRINT CURRENT PAGE - HIDE APPLICATION
+   ========================================================= */
+
+@media print {
+
+  body {
+    background: white !important;
+  }
+
+  .jewellery-page {
+    padding: 0;
+    background: white;
+  }
+
+}

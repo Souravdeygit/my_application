@@ -36,6 +36,17 @@ const Navbar = () => {
             Dashboard
           </NavLink>
           <NavLink
+            to="/JewelleryDetails"
+            className={({ isActive }) =>
+              `nav-link ${isActive ? "active" : ""}`
+            }
+            onClick={() => setMenuOpen(false)}
+          >
+            <span>▣</span>
+            JewelleryDetails
+          </NavLink>
+
+          <NavLink
             to="/JewelleryMaking"
             className={({ isActive }) =>
               `nav-link ${isActive ? "active" : ""}`
@@ -45,8 +56,17 @@ const Navbar = () => {
             <span>▣</span>
             JewelleryMaking
           </NavLink>
-
           <NavLink
+            to="/Employees"
+            className={({ isActive }) =>
+              `nav-link ${isActive ? "active" : ""}`
+            }
+            onClick={() => setMenuOpen(false)}
+          >
+            <span>♙</span>
+            Employees
+          </NavLink>
+        <NavLink
             to="/users"
             className={({ isActive }) =>
               `nav-link ${isActive ? "active" : ""}`
@@ -56,7 +76,6 @@ const Navbar = () => {
             <span>♙</span>
             Users
           </NavLink>
-
           <NavLink
             to="/reports"
             className={({ isActive }) =>

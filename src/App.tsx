@@ -5,6 +5,8 @@ import { Routes, Route, Navigate } from "react-router-dom";
 import Users from "./Component/users";
 import Layout from "./Component/LayOut";
 import JewelleryMaking from './Component/JewelleryMaking';
+import JewelleryDetails from './Component/JewelleryDetails';
+import Employees from './Component/Employees';
 
 function App() {
   return (
@@ -13,14 +15,19 @@ function App() {
       {/* Pages WITHOUT Navbar */}
       <Route path="/" element={<LoginPage />} />
 
-      {/* Pages WITH Navbar */}
+      {/* Pages WITH Navbar  */}
       <Route element={<Layout />}>
 
         <Route path="/dashboard" element={<Dashboard />} />
 
         <Route path="/users" element={<Users />} />
 
+        <Route path="/JewelleryDetails" element={<JewelleryDetails />} />
+
         <Route path="/JewelleryMaking" element={<JewelleryMaking />} />
+
+        <Route path="/Employees" element={<Employees />} />
+
 
       </Route>
 
