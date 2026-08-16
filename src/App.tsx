@@ -7,6 +7,7 @@ import Layout from "./Component/LayOut";
 import JewelleryMaking from './Component/JewelleryMaking';
 import JewelleryDetails from './Component/JewelleryDetails';
 import Employees from './Component/Employees';
+import StoneStock from './Component/StoneStock';
 
 function App() {
   return (
@@ -25,6 +26,8 @@ function App() {
         <Route path="/JewelleryDetails" element={<JewelleryDetails />} />
 
         <Route path="/JewelleryMaking" element={<JewelleryMaking />} />
+        
+        <Route path="/StoneStock" element={<StoneStock />} />
 
         <Route path="/Employees" element={<Employees />} />
 

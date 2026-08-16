@@ -67,14 +67,14 @@ const Navbar = () => {
             Employees
           </NavLink>
         <NavLink
-            to="/users"
+            to="/StoneStock"
             className={({ isActive }) =>
               `nav-link ${isActive ? "active" : ""}`
             }
             onClick={() => setMenuOpen(false)}
           >
             <span>♙</span>
-            Users
+            StoneStock
           </NavLink>
           <NavLink
             to="/reports"
@@ -112,11 +112,11 @@ const Navbar = () => {
           {/* User */}
           <div className="user-menu">
             <div className="user-avatar">
-              SD
+              RP
             </div>
 
             <div className="user-info">
-              <strong>Sourav Dey</strong>
+              <strong>Rajib Parui</strong>
               <span>Administrator</span>
             </div>
 
