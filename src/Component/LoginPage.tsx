@@ -1,190 +1,400 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
-//import Dashboard from "./Dashboard";
+import "./LoginPage.css";
 
 function LoginPage() {
-   const [showPassword, setShowPassword] = useState(false);
+  const navigate = useNavigate();
 
- 
-   const navigate = useNavigate();
+  const [showPassword, setShowPassword] = useState(false);
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [rememberMe, setRememberMe] = useState(false);
 
-  const handleSubmit = (e: { preventDefault: () => void; }) => {
+  const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
-    console.log("Form submitted");
-    // After successful login
+
+    console.log("Login:", {
+      email,
+      password,
+      rememberMe,
+    });
+
+    // Navigate after login
     navigate("/Dashboard");
   };
-  
-   return (
+
+  return (
     <div className="login-page">
-      <div className="login-container">
 
-        {/* Left Section */}
-        <div className="login-brand">
-          <div className="brand-logo">
-            <div className="logo-icon">C</div>
-            <span>DevFlow</span>
-          </div>
+      <div className="login-card">
 
-          <div className="welcome-content">
-            <h1>Welcome back 👋</h1>
+        {/* =====================================================
+            LEFT SIDE
+        ====================================================== */}
 
-            <p>
-              Sign in to continue building
-              <br />
-              amazing things.
-            </p>
-          </div>
+        <section className="login-left">
 
-          {/* Dashboard Illustration */}
-          <div className="dashboard-card">
-            <div className="dashboard-sidebar">
-              <div className="sidebar-item">⌂</div>
-              <div className="sidebar-item active">⌂</div>
-              <div className="sidebar-item">✓</div>
-              <div className="sidebar-item">✓</div>
-              <div className="sidebar-item">✓</div>
+          <div className="login-left-content">
+
+            {/* Logo */}
+            <div className="login-brand">
+              <div className="login-brand-icon">
+                C
+              </div>
+
+              <span>DevFlow</span>
             </div>
 
-            <div className="dashboard-content">
-              <div className="dashboard-header">
-                <span></span>
-                <span></span>
+
+            {/* Main Message */}
+            <div className="login-welcome">
+
+              <div className="welcome-badge">
+                ✦ PREMIUM WORKSPACE
               </div>
 
-              <div className="chart">
-                <div className="chart-line"></div>
-                <div className="chart-dot"></div>
-              </div>
+              <h1>
+                Build smarter.
+                <br />
+                <span>Work better.</span>
+              </h1>
 
-              <div className="dashboard-bottom">
-                <div className="mini-card">
-                  <div className="check">✓</div>
-                  <div>
-                    <span></span>
-                    <span></span>
-                  </div>
+              <p>
+                Manage your jewellery business,
+                <br />
+                employees, inventory and reports
+                <br />
+                from one beautiful workspace.
+              </p>
+
+            </div>
+
+
+            {/* Feature Cards */}
+            <div className="login-features">
+
+              <div className="feature-item">
+                <div className="feature-icon">
+                  💎
                 </div>
 
-                <div className="donut"></div>
+                <div>
+                  <strong>Jewellery Management</strong>
+                  <span>Manage your jewellery inventory</span>
+                </div>
               </div>
+
+
+              <div className="feature-item">
+                <div className="feature-icon">
+                  👥
+                </div>
+
+                <div>
+                  <strong>Employee Management</strong>
+                  <span>Track employees and attendance</span>
+                </div>
+              </div>
+
+
+              <div className="feature-item">
+                <div className="feature-icon">
+                  📊
+                </div>
+
+                <div>
+                  <strong>Business Reports</strong>
+                  <span>Get insights from your business</span>
+                </div>
+              </div>
+
             </div>
+
           </div>
 
-          <div className="dots"></div>
-        </div>
 
-        {/* Right Section */}
-        <div className="login-form-section">
-          <div className="form-wrapper">
+          {/* Decorative shapes */}
+          <div className="left-circle circle-one"></div>
+          <div className="left-circle circle-two"></div>
 
-            <div className="form-header">
-              <h2>Sign in to your account</h2>
-              <p>Enter your credentials to access your account</p>
+          <div className="left-grid"></div>
+
+        </section>
+
+
+        {/* =====================================================
+            RIGHT SIDE
+        ====================================================== */}
+
+        <section className="login-right">
+
+          <div className="login-form-container">
+
+            {/* Mobile Logo */}
+            <div className="mobile-brand">
+
+              <div className="mobile-brand-icon">
+                C
+              </div>
+
+              <span>DevFlow</span>
+
             </div>
 
-            <form onSubmit={handleSubmit}>
 
-              {/* Email */}
-              <div className="form-group">
-                <label htmlFor="email">Email address</label>
+            {/* Header */}
+            <div className="login-header">
 
-                <div className="input-wrapper">
-                  <span className="input-icon">✉</span>
+              <div className="login-header-icon">
+                👋
+              </div>
+
+              <h2>
+                Welcome back
+              </h2>
+
+              <p>
+                Sign in to your account to continue
+              </p>
+
+            </div>
+
+
+            {/* Form */}
+            <form
+              className="login-form"
+              onSubmit={handleSubmit}
+            >
+
+              {/* EMAIL */}
+
+              <div className="login-field">
+
+                <label htmlFor="email">
+                  Email address
+                </label>
+
+                <div className="login-input-box">
+
+                  <span className="field-icon">
+                    ✉
+                  </span>
 
                   <input
                     id="email"
                     type="email"
-                    placeholder="your.email@example.com"
+                    value={email}
+                    onChange={(e) => setEmail(e.target.value)}
+                    placeholder="Enter your email address"
+                    autoComplete="email"
                     required
                   />
+
                 </div>
+
               </div>
 
-              {/* Password */}
-              <div className="form-group">
-                <div className="password-label">
-                  <label htmlFor="password">Password</label>
 
-                  <a href="#forgot">
+              {/* PASSWORD */}
+
+              <div className="login-field">
+
+                <div className="password-heading">
+
+                  <label htmlFor="password">
+                    Password
+                  </label>
+
+                  <button
+                    type="button"
+                    className="forgot-button"
+                    onClick={() =>
+                      console.log("Forgot password clicked")
+                    }
+                  >
                     Forgot password?
-                  </a>
+                  </button>
+
                 </div>
 
-                <div className="input-wrapper">
-                  <span className="input-icon">🔒</span>
+
+                <div className="login-input-box">
+
+                  <span className="field-icon">
+                    🔒
+                  </span>
 
                   <input
                     id="password"
                     type={showPassword ? "text" : "password"}
+                    value={password}
+                    onChange={(e) =>
+                      setPassword(e.target.value)
+                    }
                     placeholder="Enter your password"
+                    autoComplete="current-password"
                     required
                   />
 
                   <button
                     type="button"
-                    className="password-toggle"
-                    onClick={() => setShowPassword(!showPassword)}
-                    aria-label="Toggle password visibility"
+                    className="show-password"
+                    onClick={() =>
+                      setShowPassword(!showPassword)
+                    }
+                    aria-label={
+                      showPassword
+                        ? "Hide password"
+                        : "Show password"
+                    }
                   >
-                    {showPassword ? "◉" : "◌"}
+                    {showPassword ? "🙈" : "👁"}
                   </button>
+
                 </div>
+
               </div>
 
-              {/* Remember */}
-              <div className="remember-row">
-                <label className="remember">
-                  <input type="checkbox" />
-                  <span>Remember me</span>
+
+              {/* REMEMBER ME */}
+
+              <div className="login-options">
+
+                <label className="remember-option">
+
+                  <input
+                    type="checkbox"
+                    checked={rememberMe}
+                    onChange={(e) =>
+                      setRememberMe(e.target.checked)
+                    }
+                  />
+
+                  <span className="custom-checkbox"></span>
+
+                  <span className="remember-text">
+                    Remember me
+                  </span>
+
                 </label>
+
               </div>
 
-              {/* Login Button */}
-              <button type="submit" className="login-button">
-                Sign in
+
+              {/* LOGIN BUTTON */}
+
+              <button
+                type="submit"
+                className="login-submit"
+              >
+
+                <span>
+                  Sign in
+                </span>
+
+                <span className="login-arrow">
+                  →
+                </span>
+
               </button>
 
-              {/* Divider */}
-              <div className="divider">
+
+              {/* DIVIDER */}
+
+              <div className="login-divider">
+
                 <span></span>
-                <p>or continue with</p>
+
+                <p>
+                  Or continue with
+                </p>
+
                 <span></span>
+
               </div>
 
-              {/* Social Login */}
-              <div className="social-buttons">
-                <button type="button" className="social-button">
-                  <span className="google-icon">G</span>
-                  Google
+
+              {/* SOCIAL LOGIN */}
+
+              <div className="social-login">
+
+                <button
+                  type="button"
+                  className="social-login-button"
+                >
+
+                  <span className="google-logo">
+                    G
+                  </span>
+
+                  <span>
+                    Google
+                  </span>
+
                 </button>
 
-                <button type="button" className="social-button">
-                  <span className="github-icon">●</span>
-                  GitHub
+
+                <button
+                  type="button"
+                  className="social-login-button"
+                >
+
+                  <span className="github-logo">
+                    ●
+                  </span>
+
+                  <span>
+                    GitHub
+                  </span>
+
                 </button>
+
               </div>
 
-              {/* Register */}
-              <div className="signup">
-                <span>Don't have an account?</span>
-                <a href="#signup">Sign up</a>
+
+              {/* SIGN UP */}
+
+              <div className="create-account">
+
+                <span>
+                  Don't have an account?
+                </span>
+
+                <button
+                  type="button"
+                  onClick={() =>
+                    console.log("Sign up clicked")
+                  }
+                >
+                  Create account
+                </button>
+
               </div>
 
             </form>
+
+
+            {/* Footer */}
+
+            <div className="login-footer">
+
+              <span>
+                🔒
+              </span>
+
+              Your information is protected
+              and secure.
+
+            </div>
+
           </div>
-        </div>
-  {/* <BrowserRouter>
-      <Routes>
-        <Route path="/" element={<LoginPage />} />
-        <Route path="/dashboard" element={<Dashboard />} />
-      </Routes>
-    </BrowserRouter> */}
+
+        </section>
+
       </div>
+
     </div>
   );
 }
 
-export default LoginPage
-
-
+export default LoginPage;
