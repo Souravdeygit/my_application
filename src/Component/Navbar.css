@@ -1,15 +1,20 @@
 /* =========================================
-   NAVBAR - DEVFLOW
+   DEVFLOW NAVBAR
+   Full Responsive Navbar CSS
 ========================================= */
 
 * {
   box-sizing: border-box;
 }
 
+/* =========================================
+   NAVBAR
+========================================= */
+
 .navbar {
   position: sticky;
   top: 0;
-  z-index: 1000;
+  z-index: 10000;
 
   width: 100%;
   height: 64px;
@@ -19,12 +24,15 @@
   border-bottom: 1px solid #e8eaf0;
 
   backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
 
-  box-shadow: 0 3px 15px rgba(30, 35, 60, 0.05);
+  box-shadow:
+    0 3px 15px rgba(30, 35, 60, 0.05);
 }
 
+
 /* =========================================
-   CONTAINER
+   NAVBAR CONTAINER
 ========================================= */
 
 .navbar-container {
@@ -38,8 +46,16 @@
   display: flex;
   align-items: center;
 
-  overflow: hidden;
+  /*
+    IMPORTANT:
+    Do NOT use overflow:hidden here.
+    It will hide the profile dropdown.
+  */
+  overflow: visible;
+
+  position: relative;
 }
+
 
 /* =========================================
    LOGO
@@ -58,6 +74,8 @@
   color: #151a2d;
 
   text-decoration: none;
+
+  white-space: nowrap;
 }
 
 .logo-mark {
@@ -74,11 +92,12 @@
 
   color: #ffffff;
 
-  background: linear-gradient(
-    135deg,
-    #6840f5,
-    #7939e8
-  );
+  background:
+    linear-gradient(
+      135deg,
+      #6840f5,
+      #7939e8
+    );
 
   font-size: 18px;
   font-weight: 800;
@@ -94,8 +113,9 @@
   white-space: nowrap;
 }
 
+
 /* =========================================
-   NAVIGATION
+   NAVIGATION MENU
 ========================================= */
 
 .nav-menu {
@@ -110,7 +130,7 @@
 
   min-width: 0;
 
-  overflow: hidden;
+  overflow: visible;
 }
 
 .nav-link {
@@ -171,6 +191,7 @@
   background: #663ff4;
 }
 
+
 /* =========================================
    RIGHT SECTION
 ========================================= */
@@ -184,7 +205,12 @@
   align-items: center;
 
   gap: 8px;
+
+  position: relative;
+
+  z-index: 2000;
 }
+
 
 /* =========================================
    SEARCH
@@ -209,7 +235,10 @@
 
   background: #f8f9fc;
 
-  transition: all 0.2s ease;
+  transition:
+    border-color 0.2s ease,
+    background 0.2s ease,
+    box-shadow 0.2s ease;
 }
 
 .nav-search:focus-within {
@@ -225,6 +254,8 @@
   color: #8b94a5;
 
   font-size: 18px;
+
+  flex-shrink: 0;
 }
 
 .nav-search input {
@@ -246,6 +277,7 @@
   color: #9ba3b3;
 }
 
+
 /* =========================================
    NOTIFICATION
 ========================================= */
@@ -257,6 +289,10 @@
   height: 36px;
 
   flex-shrink: 0;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
 
   border: none;
 
@@ -270,10 +306,14 @@
 
   cursor: pointer;
 
-  transition: background 0.2s ease;
+  transition:
+    background 0.2s ease,
+    color 0.2s ease;
 }
 
 .notification-btn:hover {
+  color: #603cf2;
+
   background: #f3f2ff;
 }
 
@@ -296,7 +336,7 @@
 
   border-radius: 20px;
 
-  color: white;
+  color: #ffffff;
 
   background: #ef4444;
 
@@ -305,23 +345,26 @@
   font-weight: 700;
 }
 
+
 /* =========================================
-   USER
+   USER MENU
 ========================================= */
 
 .user-menu {
   position: relative;
 
-  height: 44px;
+  height: 50px;
 
   flex-shrink: 0;
 
   display: flex;
   align-items: center;
 
-  gap: 7px;
+  gap: 8px;
 
   cursor: pointer;
+
+  z-index: 2000;
 }
 
 .user-avatar {
@@ -336,24 +379,30 @@
 
   border-radius: 50%;
 
-  color: white;
+  color: #ffffff;
 
-  background: linear-gradient(
-    135deg,
-    #6540ef,
-    #9b55ef
-  );
+  background:
+    linear-gradient(
+      135deg,
+      #6540ef,
+      #9b55ef
+    );
 
   font-size: 11px;
 
   font-weight: 700;
+
+  box-shadow:
+    0 5px 14px rgba(101, 64, 239, 0.22);
 }
 
 .user-info {
   display: flex;
   flex-direction: column;
 
-  gap: 1px;
+  gap: 2px;
+
+  white-space: nowrap;
 }
 
 .user-info strong {
@@ -371,6 +420,13 @@
 }
 
 .user-arrow {
+  width: 24px;
+  height: 30px;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
   border: none;
 
   color: #7c8494;
@@ -379,8 +435,9 @@
 
   cursor: pointer;
 
-  font-size: 10px;
+  font-size: 11px;
 }
+
 
 /* =========================================
    PROFILE DROPDOWN
@@ -389,84 +446,159 @@
 .profile-dropdown {
   position: absolute;
 
-  top: 48px;
+  top: calc(100% + 10px);
 
   right: 0;
 
-  width: 190px;
+  width: 220px;
 
   padding: 8px;
 
-  border: 1px solid #e5e7ed;
+  border: 1px solid #e7e3f8;
 
-  border-radius: 10px;
+  border-radius: 14px;
 
   background: #ffffff;
 
   box-shadow:
-    0 15px 40px rgba(30, 35, 60, 0.12);
+    0 20px 50px rgba(30, 25, 70, 0.18),
+    0 5px 15px rgba(30, 25, 70, 0.08);
 
   opacity: 0;
 
   visibility: hidden;
 
-  transform: translateY(-5px);
+  transform:
+    translateY(-8px)
+    scale(0.98);
 
-  transition: all 0.2s ease;
+  transform-origin: top right;
+
+  transition:
+    opacity 0.2s ease,
+    visibility 0.2s ease,
+    transform 0.2s ease;
+
+  z-index: 99999;
 }
 
-.user-menu:hover .profile-dropdown {
+
+/* Dropdown arrow */
+
+.profile-dropdown::before {
+  content: "";
+
+  position: absolute;
+
+  top: -6px;
+
+  right: 18px;
+
+  width: 11px;
+  height: 11px;
+
+  background: #ffffff;
+
+  border-left: 1px solid #e7e3f8;
+  border-top: 1px solid #e7e3f8;
+
+  transform: rotate(45deg);
+}
+
+
+/* Show dropdown */
+
+.user-menu:hover .profile-dropdown,
+.user-menu:focus-within .profile-dropdown {
   opacity: 1;
 
   visibility: visible;
 
-  transform: translateY(0);
+  transform:
+    translateY(0)
+    scale(1);
 }
+
+
+/* Dropdown links/buttons */
 
 .profile-dropdown a,
 .profile-dropdown button {
   width: 100%;
 
-  padding: 10px 12px;
+  min-height: 44px;
+
+  padding: 11px 13px;
 
   display: flex;
   align-items: center;
 
-  gap: 10px;
+  gap: 11px;
 
   border: none;
 
-  border-radius: 7px;
+  border-radius: 9px;
 
-  color: #4c5567;
+  color: #4b5568;
 
   background: transparent;
 
   text-decoration: none;
 
+  font-family: inherit;
+
   font-size: 13px;
+
+  font-weight: 500;
 
   cursor: pointer;
 
   text-align: left;
+
+  transition:
+    background 0.18s ease,
+    color 0.18s ease,
+    transform 0.18s ease;
 }
+
+
+/* Dropdown hover */
 
 .profile-dropdown a:hover,
 .profile-dropdown button:hover {
-  color: #603cf2;
+  color: #633df2;
 
-  background: #f5f3ff;
+  background: #f5f2ff;
+
+  transform: translateX(2px);
 }
+
+
+/* Divider */
 
 .profile-dropdown hr {
   border: none;
 
   height: 1px;
 
-  margin: 6px 0;
+  margin: 7px 4px;
 
-  background: #eceef2;
+  background: #eeeeF4;
 }
+
+
+/* Logout */
+
+.profile-dropdown button {
+  color: #dc4b5d;
+}
+
+.profile-dropdown button:hover {
+  color: #dc3545;
+
+  background: #fff1f3;
+}
+
 
 /* =========================================
    HAMBURGER
@@ -500,7 +632,10 @@
   background: #343a4a;
 
   border-radius: 5px;
+
+  transition: all 0.2s ease;
 }
+
 
 /* =========================================
    LARGE DESKTOP
@@ -526,6 +661,7 @@
     width: 200px;
   }
 }
+
 
 /* =========================================
    LAPTOP
@@ -559,6 +695,7 @@
     gap: 5px;
   }
 }
+
 
 /* =========================================
    TABLET
@@ -597,6 +734,7 @@
   }
 }
 
+
 /* =========================================
    MOBILE
 ========================================= */
@@ -622,6 +760,9 @@
 
     font-size: 17px;
   }
+
+
+  /* Mobile navigation */
 
   .nav-menu {
     position: absolute;
@@ -649,11 +790,16 @@
 
     box-shadow:
       0 15px 30px rgba(20, 25, 50, 0.08);
+
+    z-index: 9999;
   }
 
   .nav-menu.active {
     display: flex;
   }
+
+
+  /* Mobile links */
 
   .nav-link {
     width: 100%;
@@ -679,13 +825,20 @@
     display: none;
   }
 
+
+  /* Hide search */
+
   .nav-search {
     display: none;
   }
 
+
+  /* Hamburger */
+
   .hamburger {
     display: block;
   }
+
 
   .navbar-right {
     margin-left: 8px;
@@ -693,10 +846,57 @@
     gap: 5px;
   }
 
+
   .notification-btn {
     width: 34px;
   }
+
+
+  /* Mobile profile dropdown */
+
+  .profile-dropdown {
+    position: fixed;
+
+    top: 60px;
+
+    right: 12px;
+
+    width: 210px;
+
+    z-index: 999999;
+  }
+
+  .profile-dropdown::before {
+    right: 18px;
+  }
+
+
+  /*
+    On mobile, hover should not open
+    the profile dropdown.
+  */
+
+  .user-menu:hover .profile-dropdown {
+    opacity: 0;
+
+    visibility: hidden;
+
+    transform:
+      translateY(-8px)
+      scale(0.98);
+  }
+
+  .user-menu:focus-within .profile-dropdown {
+    opacity: 1;
+
+    visibility: visible;
+
+    transform:
+      translateY(0)
+      scale(1);
+  }
 }
+
 
 /* =========================================
    SMALL MOBILE
@@ -718,5 +918,45 @@
 
   .user-arrow {
     display: none;
+  }
+
+  .user-avatar {
+    width: 34px;
+    height: 34px;
+
+    font-size: 10px;
+  }
+
+  .profile-dropdown {
+    right: 8px;
+
+    width: 205px;
+  }
+}
+
+
+/* =========================================
+   VERY SMALL MOBILE
+========================================= */
+
+@media (max-width: 360px) {
+
+  .navbar-container {
+    padding: 0 8px;
+  }
+
+  .logo-mark {
+    width: 32px;
+    height: 32px;
+  }
+
+  .logo-text {
+    font-size: 15px;
+  }
+
+  .profile-dropdown {
+    right: 6px;
+
+    width: 195px;
   }
 }

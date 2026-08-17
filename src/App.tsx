@@ -8,6 +8,8 @@ import JewelleryMaking from './Component/JewelleryMaking';
 import JewelleryDetails from './Component/JewelleryDetails';
 import Employees from './Component/Employees';
 import StoneStock from './Component/StoneStock';
+import Profile from './Component/Profile';
+import Settings from './Component/Settings';
 
 function App() {
   return (
@@ -30,7 +32,10 @@ function App() {
         <Route path="/StoneStock" element={<StoneStock />} />
 
         <Route path="/Employees" element={<Employees />} />
-
+        
+        <Route path="/Profile" element={<Profile />} />
+        
+        <Route path="/Settings" element={<Settings />} />
 
       </Route>
 

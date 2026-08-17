@@ -125,7 +125,7 @@ const Navbar = () => {
             </button>
 
             <div className="profile-dropdown">
-              <NavLink to="/profile">
+              <NavLink to="/Profile">
                 👤 Profile
               </NavLink>
 
