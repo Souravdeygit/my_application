@@ -129,7 +129,7 @@ const Navbar = () => {
                 👤 Profile
               </NavLink>
 
-              <NavLink to="/settings">
+              <NavLink to="/Settings">
                 ⚙ Settings
               </NavLink>
 
