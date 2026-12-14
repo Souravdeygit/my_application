@@ -1,7 +1,10 @@
+import React from 'react'
 
-function test1() {
+const test1 = () => {
   return (
-    <div><h1>test1</h1></div>
+    <div>
+      <h1>test1</h1>
+    </div>
   )
 }
 

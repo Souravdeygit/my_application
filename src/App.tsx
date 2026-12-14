@@ -1,7 +1,7 @@
 import LoginPage from './Component/LoginPage'
 import './App.css'
 import Dashboard from './Component/Dashboard';
-import { Routes, Route} from "react-router-dom";
+import { Routes, Route, Navigate } from "react-router-dom";
 import Users from "./Component/users";
 import Layout from "./Component/LayOut";
 import JewelleryMaking from './Component/JewelleryMaking';
@@ -10,6 +10,7 @@ import Employees from './Component/Employees';
 import StoneStock from './Component/StoneStock';
 import Profile from './Component/Profile';
 import Settings from './Component/Settings';
+import JewelleryCosting from './Component/JewelleryCosting';
 
 function App() {
   return (
@@ -31,6 +32,8 @@ function App() {
         
         <Route path="/StoneStock" element={<StoneStock />} />
 
+        <Route path="/JewelleryCosting" element={<JewelleryCosting />} />
+
         <Route path="/Employees" element={<Employees />} />
 
          <Route path="/Profile" element={<Profile />} />
@@ -43,7 +46,7 @@ function App() {
       {/* Unknown URL */}
       <Route
         path="*"
-       element={<LoginPage />}
+        element={<Navigate to="/" replace />}
       />
 
     </Routes>

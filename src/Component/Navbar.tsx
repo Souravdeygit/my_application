@@ -64,7 +64,17 @@ const Navbar = () => {
             onClick={() => setMenuOpen(false)}
           >
             <span>♙</span>
-            Employees
+            JewelleryCosting
+          </NavLink>
+          <NavLink
+            to="/JewelleryCosting"
+            className={({ isActive }) =>
+              `nav-link ${isActive ? "active" : ""}`
+            }
+            onClick={() => setMenuOpen(false)}
+          >
+            <span>♙</span>
+            JewelleryCosting
           </NavLink>
         <NavLink
             to="/StoneStock"
