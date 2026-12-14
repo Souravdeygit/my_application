@@ -605,7 +605,7 @@ const JewelleryCosting = () => {
             </button>
           </div> 
         </div>
-      </section> 
+      </section>  
 
       <p className="costing-page-note">
         All calculations update automatically. Your invoice is generated from
