@@ -10,7 +10,7 @@ const initialCosts = [
   { id: 6, category: "Others", description: "Additional charges", quantity: 1, rate: 0 },
 ];
 
-const formatCurrency = (value: number | string) =>
+const formatCurrency = (value: unknown) =>
   new Intl.NumberFormat("en-IN", {
     style: "currency",
     currency: "INR",
@@ -603,9 +603,9 @@ const JewelleryCosting = () => {
             >
               ▤ &nbsp; Print Costing Invoice
             </button>
-          </div>
+          </div> 
         </div>
-      </section>
+      </section> 
 
       <p className="costing-page-note">
         All calculations update automatically. Your invoice is generated from
