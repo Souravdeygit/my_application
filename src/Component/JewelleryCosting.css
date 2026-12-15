@@ -235,7 +235,7 @@
   white-space: nowrap;
 }
 
-.costing-inline-add:hover { background: #f8efdE; }
+.costing-inline-add:hover { background: #f8efde; }
 
 .costing-table-scroll {
   width: 100%;
@@ -263,8 +263,8 @@
 }
 
 .costing-table td {
-  height: 58px;
-  padding: 7px 8px;
+  min-height: 58px;
+  padding: 8px;
   border-bottom: 1px solid #e7e3dc;
   color: #263244;
   font-size: 10px;
@@ -273,12 +273,25 @@
 }
 
 .costing-table th:nth-child(1) { width: 6%; }
-.costing-table th:nth-child(2) { width: 16%; }
-.costing-table th:nth-child(3) { width: 27%; }
+.costing-table th:nth-child(2) { width: 18%; }
+.costing-table th:nth-child(3) { width: 25%; }
 .costing-table th:nth-child(4) { width: 10%; }
 .costing-table th:nth-child(5) { width: 15%; }
 .costing-table th:nth-child(6) { width: 17%; }
 .costing-table th:nth-child(7) { width: 9%; }
+
+.costing-category-cell {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.costing-custom-category-input {
+  height: 28px !important;
+  font-size: 9.5px !important;
+  background: #fffdf9 !important;
+  border-color: #ddcba6 !important;
+}
 
 .costing-serial {
   color: #b18b4b !important;
@@ -317,7 +330,7 @@
 }
 
 .costing-money-input span {
-  padding: 0 0 0 8px;
+  padding: 0 8px;
   color: #8c8c8c;
   font-size: 9px;
 }

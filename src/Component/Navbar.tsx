@@ -56,16 +56,7 @@ const Navbar = () => {
             <span>▣</span>
             JewelleryMaking
           </NavLink>
-          <NavLink
-            to="/Employees"
-            className={({ isActive }) =>
-              `nav-link ${isActive ? "active" : ""}`
-            }
-            onClick={() => setMenuOpen(false)}
-          >
-            <span>♙</span>
-            JewelleryCosting
-          </NavLink>
+          
           <NavLink
             to="/JewelleryCosting"
             className={({ isActive }) =>
@@ -83,18 +74,18 @@ const Navbar = () => {
             }
             onClick={() => setMenuOpen(false)}
           >
-            <span>♙</span>
+            <span>▤</span>
             StoneStock
           </NavLink>
           <NavLink
-            to="/reports"
+            to="/Employees"
             className={({ isActive }) =>
               `nav-link ${isActive ? "active" : ""}`
             }
             onClick={() => setMenuOpen(false)}
           >
-            <span>▤</span>
-            Reports
+            <span>♙</span>
+            Employees
           </NavLink>
         </div>
 
@@ -102,13 +93,13 @@ const Navbar = () => {
         <div className="navbar-right">
 
           {/* Search */}
-          <div className="nav-search">
+          {/* <div className="nav-search">
             <span>⌕</span>
             <input
               type="text"
               placeholder="Search..."
             />
-          </div>
+          </div> */}
 
           {/* Notification */}
           <button
@@ -122,11 +113,11 @@ const Navbar = () => {
           {/* User */}
           <div className="user-menu">
             <div className="user-avatar">
-              RP
+              DM
             </div>
 
             <div className="user-info">
-              <strong>Rajib Parui</strong>
+              <strong>Dibyendu Mandal</strong>
               <span>Administrator</span>
             </div>
 

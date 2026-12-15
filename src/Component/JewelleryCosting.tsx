@@ -1,14 +1,33 @@
 import { useMemo, useState } from "react";
 import "./JewelleryCosting.css";
 
-const initialCosts = [
-  { id: 1, category: "Metal", description: "Gold / silver cost", quantity: 1, rate: 0 },
-  { id: 2, category: "Stone", description: "Diamond / gemstone cost", quantity: 1, rate: 0 },
-  { id: 3, category: "Labour", description: "Making charges", quantity: 1, rate: 0 },
-  { id: 4, category: "Rhodium", description: "Rhodium plating", quantity: 1, rate: 0 },
-  { id: 5, category: "Polishing", description: "Finishing and polishing", quantity: 1, rate: 0 },
-  { id: 6, category: "Others", description: "Additional charges", quantity: 1, rate: 0 },
+interface CostItem {
+  id: number;
+  category: string;
+  customCategory: string;
+  description: string;
+  quantity: string;
+  rate: string;
+}
+
+const initialCosts: CostItem[] = [
+  { id: 1, category: "Metal", customCategory: "", description: "Gold / silver cost", quantity: "1", rate: "" },
+  { id: 2, category: "Stone", customCategory: "", description: "Diamond / gemstone cost", quantity: "1", rate: "" },
+  { id: 3, category: "Labour", customCategory: "", description: "Making charges", quantity: "1", rate: "" },
+  { id: 4, category: "Rhodium", customCategory: "", description: "Rhodium plating", quantity: "1", rate: "" },
+  { id: 5, category: "Polishing", customCategory: "", description: "Finishing and polishing", quantity: "1", rate: "" },
+  { id: 6, category: "Others", customCategory: "", description: "Additional charges", quantity: "1", rate: "" },
 ];
+
+const sanitizeNumberInput = (raw: string): string => {
+  if (raw === "") return "";
+  const cleaned = raw.replace(/[^0-9.]/g, "");
+  const parts = cleaned.split(".");
+  const normalized =
+    parts.length > 2 ? `${parts[0]}.${parts.slice(1).join("")}` : cleaned;
+
+  return normalized.replace(/^0+(?=\d)/, "");
+};
 
 const formatCurrency = (value: unknown) =>
   new Intl.NumberFormat("en-IN", {
@@ -39,34 +58,37 @@ const JewelleryCosting = () => {
   const [customerAddress, setCustomerAddress] = useState("");
   const [itemName, setItemName] = useState("Gold Ring");
   const [itemDescription, setItemDescription] = useState("");
-  const [grossWeight, setGrossWeight] = useState(0);
-  const [netWeight, setNetWeight] = useState(0);
+  const [grossWeight, setGrossWeight] = useState("");
+  const [netWeight, setNetWeight] = useState("");
   const [metalPurity, setMetalPurity] = useState("22K");
-  const [costs, setCosts] = useState(initialCosts);
-  const [discount, setDiscount] = useState(0);
-  const [taxPercent, setTaxPercent] = useState(0);
+  const [costs, setCosts] = useState<CostItem[]>(initialCosts);
+  const [discount, setDiscount] = useState("");
+  const [taxPercent, setTaxPercent] = useState("");
   const [notes, setNotes] = useState("");
 
   const subtotal = useMemo(
     () =>
       costs.reduce(
         (sum, item) =>
-          sum + Number(item.quantity || 0) * Number(item.rate || 0),
+          sum + (parseFloat(item.quantity) || 0) * (parseFloat(item.rate) || 0),
         0
       ),
     [costs]
   );
 
-  const discountAmount = Math.min(Math.max(Number(discount) || 0, 0), subtotal);
+  const discountAmount = Math.min(
+    Math.max(parseFloat(discount) || 0, 0),
+    subtotal
+  );
   const taxableAmount = Math.max(subtotal - discountAmount, 0);
   const taxAmount =
-    (taxableAmount * Math.max(Number(taxPercent) || 0, 0)) / 100;
+    (taxableAmount * Math.max(parseFloat(taxPercent) || 0, 0)) / 100;
   const grandTotal = taxableAmount + taxAmount;
 
   const updateCost = (
     id: number,
-    field: "category" | "description" | "quantity" | "rate",
-    value: string | number
+    field: keyof Omit<CostItem, "id">,
+    value: string
   ) => {
     setCosts((currentCosts) =>
       currentCosts.map((item) =>
@@ -76,20 +98,23 @@ const JewelleryCosting = () => {
   };
 
   const addCost = () => {
-    const nextId = costs.length
-      ? Math.max(...costs.map((item) => item.id)) + 1
-      : 1;
+    setCosts((currentCosts) => {
+      const nextId = currentCosts.length
+        ? Math.max(...currentCosts.map((item) => item.id)) + 1
+        : 1;
 
-    setCosts((currentCosts) => [
-      ...currentCosts,
-      {
-        id: nextId,
-        category: "Others",
-        description: "",
-        quantity: 1,
-        rate: 0,
-      },
-    ]);
+      return [
+        ...currentCosts,
+        {
+          id: nextId,
+          category: "Others",
+          customCategory: "",
+          description: "",
+          quantity: "1",
+          rate: "",
+        },
+      ];
+    });
   };
 
   const deleteCost = (id: number) => {
@@ -107,19 +132,25 @@ const JewelleryCosting = () => {
     }
 
     const rows = costs
-      .map(
-        (item, index) => `
+      .map((item, index) => {
+        const displayCategory =
+          item.category === "Others" && item.customCategory.trim()
+            ? item.customCategory.trim()
+            : item.category;
+
+        const qty = parseFloat(item.quantity) || 0;
+        const rate = parseFloat(item.rate) || 0;
+
+        return `
           <tr>
             <td>${String(index + 1).padStart(2, "0")}</td>
-            <td>${escapeHtml(item.category)}</td>
+            <td>${escapeHtml(displayCategory)}</td>
             <td>${escapeHtml(item.description || "—")}</td>
-            <td class="number">${Number(item.quantity || 0)}</td>
-            <td class="money">${formatCurrency(item.rate)}</td>
-            <td class="money">${formatCurrency(
-              Number(item.quantity || 0) * Number(item.rate || 0)
-            )}</td>
-          </tr>`
-      )
+            <td class="number">${qty}</td>
+            <td class="money">${formatCurrency(rate)}</td>
+            <td class="money">${formatCurrency(qty * rate)}</td>
+          </tr>`;
+      })
       .join("");
 
     const formattedDate = invoiceDate
@@ -183,7 +214,7 @@ const JewelleryCosting = () => {
             </div>
             <div class="panel"><h3>Jewellery details</h3>
               <p><strong>${escapeHtml(itemName || "—")}</strong> · ${escapeHtml(metalPurity)}</p>
-              <p>Gross weight: ${Number(grossWeight || 0)} g | Net weight: ${Number(netWeight || 0)} g</p>
+              <p>Gross weight: ${parseFloat(grossWeight) || 0} g | Net weight: ${parseFloat(netWeight) || 0} g</p>
               <p>${escapeHtml(itemDescription || "No additional description")}</p>
             </div>
           </section>
@@ -196,7 +227,7 @@ const JewelleryCosting = () => {
           <table class="totals">
             <tr><td>Subtotal</td><td>${formatCurrency(subtotal)}</td></tr>
             <tr><td>Discount</td><td>− ${formatCurrency(discountAmount)}</td></tr>
-            <tr><td>Tax (${Math.max(Number(taxPercent) || 0, 0)}%)</td><td>${formatCurrency(taxAmount)}</td></tr>
+            <tr><td>Tax (${Math.max(parseFloat(taxPercent) || 0, 0)}%)</td><td>${formatCurrency(taxAmount)}</td></tr>
             <tr class="grand"><td>Grand total</td><td>${formatCurrency(grandTotal)}</td></tr>
           </table>
           ${
@@ -356,24 +387,24 @@ const JewelleryCosting = () => {
           <label>
             Gross Weight (g)
             <input
-              type="number"
-              min="0"
-              step="0.001"
+              type="text"
+              inputMode="decimal"
               value={grossWeight}
+              placeholder="0.000"
               onChange={(event) =>
-                setGrossWeight(Math.max(0, Number(event.target.value)))
+                setGrossWeight(sanitizeNumberInput(event.target.value))
               }
             />
           </label>
           <label>
             Net Weight (g)
             <input
-              type="number"
-              min="0"
-              step="0.001"
+              type="text"
+              inputMode="decimal"
               value={netWeight}
+              placeholder="0.000"
               onChange={(event) =>
-                setNetWeight(Math.max(0, Number(event.target.value)))
+                setNetWeight(sanitizeNumberInput(event.target.value))
               }
             />
           </label>
@@ -419,86 +450,109 @@ const JewelleryCosting = () => {
               </tr>
             </thead>
             <tbody>
-              {costs.map((item, index) => (
-                <tr key={item.id}>
-                  <td className="costing-serial">
-                    {String(index + 1).padStart(2, "0")}
-                  </td>
-                  <td>
-                    <select
-                      value={item.category}
-                      onChange={(event) =>
-                        updateCost(item.id, "category", event.target.value)
-                      }
-                    >
-                      <option>Metal</option>
-                      <option>Stone</option>
-                      <option>Labour</option>
-                      <option>Rhodium</option>
-                      <option>Polishing</option>
-                      <option>Others</option>
-                    </select>
-                  </td>
-                  <td>
-                    <input
-                      className="costing-description-input"
-                      value={item.description}
-                      onChange={(event) =>
-                        updateCost(item.id, "description", event.target.value)
-                      }
-                      placeholder="Enter description"
-                    />
-                  </td>
-                  <td>
-                    <input
-                      className="costing-qty-input"
-                      type="number"
-                      min="0"
-                      step="0.01"
-                      value={item.quantity}
-                      onChange={(event) =>
-                        updateCost(
-                          item.id,
-                          "quantity",
-                          Math.max(0, Number(event.target.value))
-                        )
-                      }
-                    />
-                  </td>
-                  <td>
-                    <div className="costing-money-input">
-                      <span>₹</span>
+              {costs.map((item, index) => {
+                const rowAmount =
+                  (parseFloat(item.quantity) || 0) *
+                  (parseFloat(item.rate) || 0);
+
+                return (
+                  <tr key={item.id}>
+                    <td className="costing-serial">
+                      {String(index + 1).padStart(2, "0")}
+                    </td>
+                    <td>
+                      <div className="costing-category-cell">
+                        <select
+                          value={item.category}
+                          onChange={(event) =>
+                            updateCost(item.id, "category", event.target.value)
+                          }
+                        >
+                          <option value="Metal">Metal</option>
+                          <option value="Stone">Stone</option>
+                          <option value="Labour">Labour</option>
+                          <option value="Rhodium">Rhodium</option>
+                          <option value="Polishing">Polishing</option>
+                          <option value="Others">Others</option>
+                        </select>
+                        {item.category === "Others" && (
+                          <input
+                            type="text"
+                            className="costing-custom-category-input"
+                            value={item.customCategory}
+                            onChange={(event) =>
+                              updateCost(
+                                item.id,
+                                "customCategory",
+                                event.target.value
+                              )
+                            }
+                            placeholder="Enter category name"
+                          />
+                        )}
+                      </div>
+                    </td>
+                    <td>
                       <input
-                        type="number"
-                        min="0"
-                        step="0.01"
-                        value={item.rate}
+                        className="costing-description-input"
+                        value={item.description}
+                        onChange={(event) =>
+                          updateCost(item.id, "description", event.target.value)
+                        }
+                        placeholder="Enter description"
+                      />
+                    </td>
+                    <td>
+                      <input
+                        className="costing-qty-input"
+                        type="text"
+                        inputMode="decimal"
+                        value={item.quantity}
+                        placeholder="1"
                         onChange={(event) =>
                           updateCost(
                             item.id,
-                            "rate",
-                            Math.max(0, Number(event.target.value))
+                            "quantity",
+                            sanitizeNumberInput(event.target.value)
                           )
                         }
                       />
-                    </div>
-                  </td>
-                  <td className="costing-amount">
-                    {formatCurrency(item.quantity * item.rate)}
-                  </td>
-                  <td>
-                    <button
-                      type="button"
-                      className="costing-delete-btn"
-                      onClick={() => deleteCost(item.id)}
-                      aria-label={`Remove ${item.category} cost`}
-                      title="Remove row"
-                    >
-                      ×
-                    </button>
-                  </td>
-                </tr>
-              ))}
+                    </td>
+                    <td>
+                      <div className="costing-money-input">
+                        <span>₹</span>
+                        <input
+                          type="text"
+                          inputMode="decimal"
+                          value={item.rate}
+                          placeholder="0.00"
+                          onChange={(event) =>
+                            updateCost(
+                              item.id,
+                              "rate",
+                              sanitizeNumberInput(event.target.value)
+                            )
+                          }
+                        />
+                      </div>
+                    </td>
+                    <td className="costing-amount">
+                      {formatCurrency(rowAmount)}
+                    </td>
+                    <td>
+                      <button
+                        type="button"
+                        className="costing-delete-btn"
+                        onClick={() => deleteCost(item.id)}
+                        aria-label={`Remove ${item.category} cost`}
+                        title="Remove row"
+                      >
+                        ×
+                      </button>
+                    </td>
+                  </tr>
+                );
+              })}
 
               {costs.length === 0 && (
                 <tr>
@@ -558,12 +612,12 @@ const JewelleryCosting = () => {
                 <span>₹</span>
                 <input
                   id="costing-discount"
-                  type="number"
-                  min="0"
-                  step="0.01"
+                  type="text"
+                  inputMode="decimal"
                   value={discount}
+                  placeholder="0.00"
                   onChange={(event) =>
-                    setDiscount(Math.max(0, Number(event.target.value)))
+                    setDiscount(sanitizeNumberInput(event.target.value))
                   }
                 />
               </div>
@@ -573,12 +627,12 @@ const JewelleryCosting = () => {
               <div className="costing-money-input">
                 <input
                   id="costing-tax"
-                  type="number"
-                  min="0"
-                  step="0.01"
+                  type="text"
+                  inputMode="decimal"
                   value={taxPercent}
+                  placeholder="0"
                   onChange={(event) =>
-                    setTaxPercent(Math.max(0, Number(event.target.value)))
+                    setTaxPercent(sanitizeNumberInput(event.target.value))
                   }
                 />
                 <span>%</span>
@@ -603,9 +657,9 @@ const JewelleryCosting = () => {
             >
               ▤ &nbsp; Print Costing Invoice
             </button>
-          </div> 
+          </div>
         </div>
-      </section>  
+      </section>
 
       <p className="costing-page-note">
         All calculations update automatically. Your invoice is generated from

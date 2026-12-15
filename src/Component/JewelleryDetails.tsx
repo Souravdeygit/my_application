@@ -7,7 +7,7 @@ type JewelleryRow = {
   stoneSize: number;
   stoneType: string;
   count: number;
-  price: number;
+  price: string | number;
   image: string;
 };
 
@@ -245,7 +245,7 @@ const JewelleryDetails: React.FC = () => {
             </td>
 
             <td class="money">
-              ${formatCurrency(row.price)}
+              ${formatCurrency(Number(row.price || 0))}
             </td>
 
             <td class="money">
