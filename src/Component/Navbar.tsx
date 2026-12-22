@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState,useEffect } from "react";
 import { NavLink, useNavigate } from "react-router-dom";
 import "./Navbar.css";
 
@@ -12,7 +12,15 @@ const Navbar = () => {
 
     navigate("/");
   };
+ const [user, setUser] = useState<{ name?: string; email?: string } | null>(null);
 
+  useEffect(() => {
+    // Check both localStorage and sessionStorage
+    const savedUser = localStorage.getItem("user") || sessionStorage.getItem("user");
+    if (savedUser) {
+      setUser(JSON.parse(savedUser));
+    }
+  }, []);
   return (
     <nav className="navbar">
       <div className="navbar-container">
@@ -117,7 +125,7 @@ const Navbar = () => {
             </div>
 
             <div className="user-info">
-              <strong>Dibyendu Mandal</strong>
+              <strong>{user?.name || "user"}</strong>
               <span>Administrator</span>
             </div>
 

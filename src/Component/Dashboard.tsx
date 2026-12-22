@@ -2,6 +2,7 @@
 //import Users from './users';
 //import Projects from './Projects';
 import "./Dashboard.css";
+import { useState, useEffect } from "react";
 
 
 //      <>
@@ -60,6 +61,16 @@ const jewelryImages = [
 ];
 
 const Dashboard = () => {
+
+   const [user, setUser] = useState<{ name?: string; email?: string } | null>(null);
+
+  useEffect(() => {
+    // Check both localStorage and sessionStorage
+    const savedUser = localStorage.getItem("user") || sessionStorage.getItem("user");
+    if (savedUser) {
+      setUser(JSON.parse(savedUser));
+    }
+  }, []);
   return (
     <div className="dashboard">
 
@@ -83,6 +94,7 @@ const Dashboard = () => {
             Discover beautifully crafted jewellery designed
             to celebrate your most precious moments.
           </p>
+         
 
           <button className="gold-btn">
             Explore Collection
@@ -90,7 +102,16 @@ const Dashboard = () => {
           </button>
 
         </div>
+        <div className="hero-content">
+<h1>
+          {user?.name || "user"}
+         
+            <br />
+            <span> {user?.email || "user"}</span>
+          </h1>
 
+        </div>
+            
         <div className="hero-decoration">
           ◇
         </div>

@@ -1,0 +1,68 @@
+Step 1: Open your React project in VS Code
+1. Open VS Code.
+2. Click File → Open Folder.
+3. Select E:\my_application\my_application.
+4. Open Terminal → New Terminal.
+Step 2: Run these commands
+First:
+
+npm install
+
+After installation completes, run:
+
+npm run build
+
+Step 3: Check the result
+You should see:
+
+E:\my_application\my_application\dist
+
+Step 2: Build your React application
+In the same terminal, run:
+npm run build
+
+Wait until it finishes.
+Step 3: Check the result
+If successful, you should see:
+dist/
+  index.html
+  assets/
+  
+  Step 3: Copy React build into Android
+Your two project locations are:
+- React project: E:\my_application\my_application
+- Android project: C:\Users\OM\MyApplicationAndroid
+Open a new PowerShell terminal and run this command:
+Copy-Item "E:\my_application\my_application\dist\*" "C:\Users\OM\MyApplicationAndroid\www\" -Recurse -Force
+
+
+This copies your actual React application into the Android project's www folder.
+Step 4: Sync Android
+Run:
+cd C:\Users\OM\MyApplicationAndroid
+
+
+Then:
+npx cap sync android
+
+
+You should see:
+√ Copying web assets
+√ Updating Android plugins
+√ Sync finished
+
+
+Step 5: Build and install on your phone
+First set Java 21:
+$env:JAVA_HOME = "C:\Program Files\Eclipse Adoptium\jdk-21.0.13.10002-hotspot"
+$env:Path = "$env:JAVA_HOME\bin;$env:Path"
+
+
+Then build:
+cd android
+.\gradlew.bat assembleDebug
+
+
+After BUILD SUCCESSFUL, install the APK on your phone.
+
+Important: Your previous www/index.html redirected to Vercel. Replacing it with the React build removes that redirect. Your actual React application will now be bundled inside Android rather than opened through that redirect.

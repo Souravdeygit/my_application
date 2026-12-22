@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from "react";
+import React, { useCallback, useEffect, useMemo, useState } from "react";
 import "./Employees.css";
 
 type AttendanceStatus = "Present" | "Absent" | "Leave" | "Half Day";
@@ -8,8 +8,10 @@ interface AttendanceRecord {
   status: AttendanceStatus;
 }
 
+type AttendanceMap = Record<number, AttendanceRecord[]>;
+
 interface Employee {
-  id: string;
+  id: number;
   employeeId: string;
   name: string;
   photo: string;
@@ -24,70 +26,105 @@ interface Employee {
   salary: number;
   status: "Active" | "Inactive";
   emergencyContact: string;
-  attendance: AttendanceRecord[];
 }
 
-const STORAGE_KEY = "devflow_employees";
+interface ApiEmployee {
+  id: number;
+  employeeId: string;
+  fullName: string;
+  designation?: string | null;
+  department?: string | null;
+  phone?: string | null;
+  email?: string | null;
+  dateOfBirth?: string | null;
+  gender?: string | null;
+  joiningDate?: string | null;
+  monthlySalary: number;
+  status?: string | null;
+  emergencyContact?: string | null;
+  address?: string | null;
+  photo?: string | null;
+  createdAt?: string;
+}
 
-const defaultEmployees: Employee[] = [
-  {
-    id: "1",
-    employeeId: "EMP001",
-    name: "Rahul Das",
-    photo: "",
-    designation: "Goldsmith",
-    department: "Manufacturing",
-    phone: "9876543210",
-    email: "rahul@example.com",
-    address: "Kolkata, West Bengal",
-    joiningDate: "2024-01-15",
-    dateOfBirth: "1992-05-10",
-    gender: "Male",
-    salary: 25000,
-    status: "Active",
-    emergencyContact: "9876500001",
-    attendance: [],
-  },
-  {
-    id: "2",
-    employeeId: "EMP002",
-    name: "Priya Roy",
-    photo: "",
-    designation: "Jewellery Designer",
-    department: "Design",
-    phone: "9876543211",
-    email: "priya@example.com",
-    address: "Howrah, West Bengal",
-    joiningDate: "2023-08-20",
-    dateOfBirth: "1995-09-15",
-    gender: "Female",
-    salary: 30000,
-    status: "Active",
-    emergencyContact: "9876500002",
-    attendance: [],
-  },
-  {
-    id: "3",
-    employeeId: "EMP003",
-    name: "Amit Ghosh",
-    photo: "",
-    designation: "Stone Setter",
-    department: "Manufacturing",
-    phone: "9876543212",
-    email: "amit@example.com",
-    address: "Salt Lake, Kolkata",
-    joiningDate: "2024-03-12",
-    dateOfBirth: "1990-02-20",
-    gender: "Male",
-    salary: 28000,
-    status: "Active",
-    emergencyContact: "9876500003",
-    attendance: [],
-  },
+interface EmployeeStats {
+  totalEmployees: number;
+  activeEmployees: number;
+  inactiveEmployees: number;
+  totalMonthlySalary: number;
+}
+
+interface ApiListResponse {
+  success: boolean;
+  count: number;
+  stats?: EmployeeStats;
+  data: ApiEmployee[];
+  message?: string;
+}
+
+interface ApiSingleResponse {
+  success: boolean;
+  message?: string;
+  data?: ApiEmployee;
+}
+
+const ATTENDANCE_STORAGE_KEY = "devflow_employee_attendance";
+
+const BASE_DEPARTMENTS = [
+  "Manufacturing",
+  "Design",
+  "Sales",
+  "Accounts",
+  "Administration",
+  "HR",
 ];
 
+// Matches LoginPage.tsx
+const BASE_URL = (
+  import.meta.env.VITE_API_URL || "http://jwlapi.doasp.net"//"http://localhost/JwlApi"
+).replace(/\/+$/, "");
+
+const getAuthToken = (): string | null => {
+  return localStorage.getItem("token") || sessionStorage.getItem("token");
+};
+
+const resolvePhotoUrl = (photo?: string | null): string => {
+  if (!photo) return "";
+  if (
+    photo.startsWith("http://") ||
+    photo.startsWith("https://") ||
+    photo.startsWith("data:")
+  ) {
+    return photo;
+  }
+  return `${BASE_URL}${photo.startsWith("/") ? photo : `/${photo}`}`;
+};
+
+const toDateInputValue = (value?: string | null): string => {
+  if (!value) return "";
+  return value.split("T")[0];
+};
+
+const mapApiEmployee = (item: ApiEmployee): Employee => ({
+  id: item.id,
+  employeeId: item.employeeId ?? "",
+  name: item.fullName ?? "",
+  photo: resolvePhotoUrl(item.photo),
+  designation: item.designation ?? "",
+  department: item.department ?? "",
+  phone: item.phone ?? "",
+  email: item.email ?? "",
+  address: item.address ?? "",
+  joiningDate: toDateInputValue(item.joiningDate),
+  dateOfBirth: toDateInputValue(item.dateOfBirth),
+  gender: item.gender ?? "",
+  salary: Number(item.monthlySalary ?? 0),
+  status: item.status === "Inactive" ? "Inactive" : "Active",
+  emergencyContact: item.emergencyContact ?? "",
+});
+
 const emptyEmployee: Employee = {
-  id: "",
+  id: 0,
   employeeId: "",
   name: "",
   photo: "",
@@ -102,8 +139,117 @@ const emptyEmployee: Employee = {
   salary: 0,
   status: "Active",
   emergencyContact: "",
-  attendance: [],
 };
+
+const emptyStats: EmployeeStats = {
+  totalEmployees: 0,
+  activeEmployees: 0,
+  inactiveEmployees: 0,
+  totalMonthlySalary: 0,
+};
+
+const buildEmployeeFormData = (
+  employee: Employee,
+  photoFile: File | null
+): FormData => {
+  const formData = new FormData();
+  formData.append("EmployeeId", employee.employeeId.trim());
+  formData.append("FullName", employee.name.trim());
+  formData.append("Designation", employee.designation.trim());
+  formData.append("Department", employee.department.trim());
+  formData.append("Phone", employee.phone.trim());
+  formData.append("Email", employee.email.trim());
+  if (employee.dateOfBirth) {
+    formData.append("DateOfBirth", employee.dateOfBirth);
+  }
+  formData.append("Gender", employee.gender);
+  if (employee.joiningDate) {
+    formData.append("JoiningDate", employee.joiningDate);
+  }
+  formData.append("MonthlySalary", String(Number(employee.salary || 0)));
+  formData.append("Status", employee.status || "Active");
+  formData.append("EmergencyContact", employee.emergencyContact.trim());
+  formData.append("Address", employee.address.trim());
+  if (photoFile) {
+    formData.append("Photo", photoFile);
+  }
+  return formData;
+};
+
+async function apiRequest<T>(
+  path: string,
+  options: RequestInit = {}
+): Promise<T> {
+  const token = getAuthToken();
+  if (!token) {
+    throw new Error("You are not logged in. Please sign in first.");
+  }
+
+  const normalizedPath = path.startsWith("/") ? path : `/${path}`;
+  const url = `${BASE_URL}${normalizedPath}`;
+
+  const headers = new Headers(options.headers);
+  headers.set("Accept", "application/json");
+  headers.set("Authorization", `Bearer ${token}`);
+  // Do NOT set Content-Type when body is FormData; browser sets boundary automatically
+
+  let response: Response;
+  try {
+    response = await fetch(url, {
+      ...options,
+      headers,
+    });
+  } catch (networkError: unknown) {
+    if (networkError instanceof DOMException && networkError.name === "AbortError") {
+      throw networkError;
+    }
+    throw new Error(
+      `Network/CORS error calling ${url}. If Swagger works at ${BASE_URL}, allow this frontend origin and Authorization header in ASP.NET Core CORS.`
+    );
+  }
+
+  const text = await response.text();
+  let parsed: unknown = null;
+
+  if (text) {
+    try {
+      parsed = JSON.parse(text);
+    } catch {
+      if (!response.ok) {
+        throw new Error(text);
+      }
+    }
+  }
+
+  if (!response.ok) {
+    if (response.status === 401) {
+      throw new Error("Session expired or unauthorized (401). Please sign in again.");
+    }
+
+    let serverMessage = `Request failed with status ${response.status}`;
+
+    if (typeof parsed === "object" && parsed !== null) {
+      const obj = parsed as {
+        message?: unknown;
+        title?: unknown;
+        errors?: Record<string, string[]>;
+      };
+
+      if (typeof obj.message === "string" && obj.message.trim()) {
+        serverMessage = obj.message;
+      } else if (obj.errors && typeof obj.errors === "object") {
+        const validationMessages = Object.values(obj.errors).flat().join(" ");
+        serverMessage = validationMessages || serverMessage;
+      } else if (typeof obj.title === "string" && obj.title.trim()) {
+        serverMessage = obj.title;
+      }
+    }
+
+    throw new Error(serverMessage);
+  }
+
+  return (parsed ?? {}) as T;
+}
 
 const today = () => {
   return new Date().toISOString().split("T")[0];
@@ -111,8 +257,11 @@ const today = () => {
 
 const formatDate = (date: string) => {
   if (!date) return "-";
+  const normalized = toDateInputValue(date);
+  const parsed = new Date(`${normalized}T00:00:00`);
+  if (Number.isNaN(parsed.getTime())) return normalized;
 
-  return new Date(date + "T00:00:00").toLocaleDateString("en-IN", {
+  return parsed.toLocaleDateString("en-IN", {
     day: "2-digit",
     month: "short",
     year: "numeric",
@@ -128,129 +277,207 @@ const formatCurrency = (amount: number) => {
 };
 
 const getInitials = (name: string) => {
+  if (!name.trim()) return "NA";
   return name
-    .split(" ")
+    .trim()
+    .split(/\s+/)
     .map((word) => word.charAt(0))
     .join("")
     .substring(0, 2)
     .toUpperCase();
 };
 
-const getAttendanceForDate = (
-  employee: Employee,
-  date: string
-): AttendanceStatus | null => {
-  const record = employee.attendance.find((item) => item.date === date);
-  return record ? record.status : null;
-};
-
-const getAttendanceCount = (
-  employee: Employee,
-  status: AttendanceStatus
-) => {
-  return employee.attendance.filter(
-    (item) => item.status === status
-  ).length;
-};
-
 const Employees: React.FC = () => {
-  const [employees, setEmployees] = useState<Employee[]>(() => {
+  const [employees, setEmployees] = useState<Employee[]>([]);
+  const [stats, setStats] = useState<EmployeeStats>(emptyStats);
+  const [knownDepartments, setKnownDepartments] =
+    useState<string[]>(BASE_DEPARTMENTS);
+
+  // Attendance is kept in localStorage because EmployeesController has no attendance API yet
+  const [attendanceMap, setAttendanceMap] = useState<AttendanceMap>(() => {
     try {
-      const saved = localStorage.getItem(STORAGE_KEY);
-
-      if (saved) {
-        return JSON.parse(saved);
-      }
-
-      return defaultEmployees;
+      const saved = localStorage.getItem(ATTENDANCE_STORAGE_KEY);
+      return saved ? (JSON.parse(saved) as AttendanceMap) : {};
     } catch {
-      return defaultEmployees;
+      return {};
     }
   });
 
   const [search, setSearch] = useState("");
+  const [debouncedSearch, setDebouncedSearch] = useState("");
   const [statusFilter, setStatusFilter] = useState("All");
   const [departmentFilter, setDepartmentFilter] = useState("All");
 
+  const [isLoading, setIsLoading] = useState(false);
+  const [error, setError] = useState("");
+
   const [showEmployeeModal, setShowEmployeeModal] = useState(false);
-  const [showAttendanceModal, setShowAttendanceModal] = useState(false);
+  const [isEditing, setIsEditing] = useState(false);
+  const [isSaving, setIsSaving] = useState(false);
+  const [formError, setFormError] = useState("");
 
   const [editingEmployee, setEditingEmployee] =
     useState<Employee>(emptyEmployee);
+  const [selectedPhotoFile, setSelectedPhotoFile] = useState<File | null>(null);
 
-  const [selectedEmployee, setSelectedEmployee] =
-    useState<Employee | null>(null);
-
+  const [showAttendanceModal, setShowAttendanceModal] = useState(false);
+  const [selectedEmployee, setSelectedEmployee] = useState<Employee | null>(
+    null
+  );
   const [attendanceDate, setAttendanceDate] = useState(today());
 
   const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);
-  const [employeeToDelete, setEmployeeToDelete] =
-    useState<Employee | null>(null);
+  const [employeeToDelete, setEmployeeToDelete] = useState<Employee | null>(
+    null
+  );
+  const [isDeleting, setIsDeleting] = useState(false);
 
   useEffect(() => {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(employees));
-  }, [employees]);
+    localStorage.setItem(
+      ATTENDANCE_STORAGE_KEY,
+      JSON.stringify(attendanceMap)
+    );
+  }, [attendanceMap]);
+
+  useEffect(() => {
+    const timer = window.setTimeout(() => {
+      setDebouncedSearch(search.trim());
+    }, 300);
+
+    return () => window.clearTimeout(timer);
+  }, [search]);
+
+  const fetchEmployees = useCallback(
+    async (signal?: AbortSignal) => {
+      try {
+        setIsLoading(true);
+        setError("");
+
+        const params = new URLSearchParams();
+        if (debouncedSearch) {
+          params.set("search", debouncedSearch);
+        }
+        if (departmentFilter !== "All") {
+          params.set("department", departmentFilter);
+        }
+        if (statusFilter !== "All") {
+          params.set("status", statusFilter);
+        }
+
+        const queryString = params.toString();
+        const path = queryString
+          ? `/api/employees?${queryString}`
+          : "/api/employees";
+
+        const result = await apiRequest<ApiListResponse>(path, {
+          method: "GET",
+          signal,
+        });
+
+        const mapped = Array.isArray(result.data)
+          ? result.data.map(mapApiEmployee)
+          : [];
+
+        setEmployees(mapped);
+
+        if (result.stats) {
+          setStats(result.stats);
+        } else {
+          setStats({
+            totalEmployees: mapped.length,
+            activeEmployees: mapped.filter((e) => e.status === "Active").length,
+            inactiveEmployees: mapped.filter((e) => e.status === "Inactive")
+              .length,
+            totalMonthlySalary: mapped.reduce(
+              (sum, e) => sum + Number(e.salary || 0),
+              0
+            ),
+          });
+        }
+
+        setKnownDepartments((prev) => {
+          const merged = new Set(prev);
+          mapped.forEach((emp) => {
+            if (emp.department.trim()) {
+              merged.add(emp.department.trim());
+            }
+          });
+          return Array.from(merged);
+        });
+      } catch (err: unknown) {
+        if (err instanceof DOMException && err.name === "AbortError") {
+          return;
+        }
+        setError(
+          err instanceof Error ? err.message : "Failed to load employees."
+        );
+      } finally {
+        if (!signal?.aborted) {
+          setIsLoading(false);
+        }
+      }
+    },
+    [debouncedSearch, departmentFilter, statusFilter]
+  );
+
+  useEffect(() => {
+    const controller = new AbortController();
+    fetchEmployees(controller.signal);
+    return () => controller.abort();
+  }, [fetchEmployees]);
 
   const departments = useMemo(() => {
-    return [
-      "All",
-      ...Array.from(new Set(employees.map((employee) => employee.department))),
-    ];
-  }, [employees]);
+    return ["All", ...knownDepartments];
+  }, [knownDepartments]);
 
-  const filteredEmployees = useMemo(() => {
-    return employees.filter((employee) => {
-      const searchText = search.toLowerCase();
+  const getEmployeeAttendance = (employeeId: number): AttendanceRecord[] => {
+    return attendanceMap[employeeId] ?? [];
+  };
 
-      const matchesSearch =
-        employee.name.toLowerCase().includes(searchText) ||
-        employee.employeeId.toLowerCase().includes(searchText) ||
-        employee.designation.toLowerCase().includes(searchText) ||
-        employee.phone.includes(searchText);
+  const getAttendanceForDate = (
+    employeeId: number,
+    date: string
+  ): AttendanceStatus | null => {
+    const record = getEmployeeAttendance(employeeId).find(
+      (item) => item.date === date
+    );
+    return record ? record.status : null;
+  };
 
-      const matchesStatus =
-        statusFilter === "All" || employee.status === statusFilter;
+  const getAttendanceCount = (
+    employeeId: number,
+    status: AttendanceStatus
+  ) => {
+    return getEmployeeAttendance(employeeId).filter(
+      (item) => item.status === status
+    ).length;
+  };
 
-      const matchesDepartment =
-        departmentFilter === "All" ||
-        employee.department === departmentFilter;
-
-      return matchesSearch && matchesStatus && matchesDepartment;
-    });
-  }, [employees, search, statusFilter, departmentFilter]);
-
-  const activeEmployees = employees.filter(
-    (employee) => employee.status === "Active"
-  ).length;
-
-  const inactiveEmployees = employees.filter(
-    (employee) => employee.status === "Inactive"
-  ).length;
-
-  const totalSalary = employees
-    .filter((employee) => employee.status === "Active")
-    .reduce((total, employee) => total + Number(employee.salary || 0), 0);
-
-  const presentToday = employees.filter(
-    (employee) => getAttendanceForDate(employee, today()) === "Present"
-  ).length;
+  const presentToday = useMemo(() => {
+    const todayStr = today();
+    return Object.values(attendanceMap).filter((records) =>
+      records.some(
+        (record) => record.date === todayStr && record.status === "Present"
+      )
+    ).length;
+  }, [attendanceMap]);
 
   const openAddEmployee = () => {
+    setIsEditing(false);
+    setFormError("");
+    setSelectedPhotoFile(null);
     setEditingEmployee({
       ...emptyEmployee,
-      id: Date.now().toString(),
-      employeeId: `EMP${String(employees.length + 1).padStart(3, "0")}`,
+      employeeId: `EMP${String(stats.totalEmployees + 1).padStart(3, "0")}`,
     });
-
     setShowEmployeeModal(true);
   };
 
   const openEditEmployee = (employee: Employee) => {
-    setEditingEmployee({
-      ...employee,
-      attendance: [...employee.attendance],
-    });
-
+    setIsEditing(true);
+    setFormError("");
+    setSelectedPhotoFile(null);
+    setEditingEmployee({ ...employee });
     setShowEmployeeModal(true);
   };
 
@@ -264,69 +491,68 @@ const Employees: React.FC = () => {
     }));
   };
 
-  const handlePhotoChange = (
-    event: React.ChangeEvent<HTMLInputElement>
-  ) => {
+  const handlePhotoChange = (event: React.ChangeEvent<HTMLInputElement>) => {
     const file = event.target.files?.[0];
-
     if (!file) return;
 
-    const reader = new FileReader();
+    setSelectedPhotoFile(file);
 
+    const reader = new FileReader();
     reader.onload = () => {
       setEditingEmployee((previous) => ({
         ...previous,
         photo: String(reader.result),
       }));
     };
-
     reader.readAsDataURL(file);
   };
 
-  const saveEmployee = (event: React.FormEvent) => {
+  const saveEmployee = async (event: React.FormEvent) => {
     event.preventDefault();
-
-    if (!editingEmployee.name.trim()) {
-      alert("Please enter employee name.");
-      return;
-    }
+    setFormError("");
 
     if (!editingEmployee.employeeId.trim()) {
-      alert("Please enter employee ID.");
+      setFormError("Please enter employee ID.");
       return;
     }
 
-    const alreadyExists = employees.some(
-      (employee) =>
-        employee.employeeId === editingEmployee.employeeId &&
-        employee.id !== editingEmployee.id
-    );
-
-    if (alreadyExists) {
-      alert("Employee ID already exists.");
+    if (!editingEmployee.name.trim()) {
+      setFormError("Please enter employee name.");
       return;
     }
 
-    const employeeExists = employees.some(
-      (employee) => employee.id === editingEmployee.id
-    );
-
-    if (employeeExists) {
-      setEmployees((previous) =>
-        previous.map((employee) =>
-          employee.id === editingEmployee.id
-            ? editingEmployee
-            : employee
-        )
-      );
-    } else {
-      setEmployees((previous) => [
-        ...previous,
+    try {
+      setIsSaving(true);
+      const formData = buildEmployeeFormData(
         editingEmployee,
-      ]);
-    }
+        selectedPhotoFile
+      );
 
-    setShowEmployeeModal(false);
+      if (isEditing && editingEmployee.id > 0) {
+        await apiRequest<ApiSingleResponse>(
+          `/api/employees/${editingEmployee.id}`,
+          {
+            method: "PUT",
+            body: formData,
+          }
+        );
+      } else {
+        await apiRequest<ApiSingleResponse>("/api/employees", {
+          method: "POST",
+          body: formData,
+        });
+      }
+
+      setShowEmployeeModal(false);
+      setSelectedPhotoFile(null);
+      await fetchEmployees();
+    } catch (err: unknown) {
+      setFormError(
+        err instanceof Error ? err.message : "Failed to save employee."
+      );
+    } finally {
+      setIsSaving(false);
+    }
   };
 
   const confirmDelete = (employee: Employee) => {
@@ -334,17 +560,37 @@ const Employees: React.FC = () => {
     setShowDeleteConfirm(true);
   };
 
-  const deleteEmployee = () => {
+  const deleteEmployee = async () => {
     if (!employeeToDelete) return;
 
-    setEmployees((previous) =>
-      previous.filter(
-        (employee) => employee.id !== employeeToDelete.id
-      )
-    );
+    try {
+      setIsDeleting(true);
+      setError("");
 
-    setShowDeleteConfirm(false);
-    setEmployeeToDelete(null);
+      await apiRequest<ApiSingleResponse>(
+        `/api/employees/${employeeToDelete.id}`,
+        {
+          method: "DELETE",
+        }
+      );
+
+      setAttendanceMap((prev) => {
+        const next = { ...prev };
+        delete next[employeeToDelete.id];
+        return next;
+      });
+
+      setShowDeleteConfirm(false);
+      setEmployeeToDelete(null);
+      await fetchEmployees();
+    } catch (err: unknown) {
+      setError(
+        err instanceof Error ? err.message : "Failed to delete employee."
+      );
+      setShowDeleteConfirm(false);
+    } finally {
+      setIsDeleting(false);
+    }
   };
 
   const openAttendance = (employee: Employee) => {
@@ -356,67 +602,37 @@ const Employees: React.FC = () => {
   const updateAttendance = (status: AttendanceStatus) => {
     if (!selectedEmployee) return;
 
-    setEmployees((previous) =>
-      previous.map((employee) => {
-        if (employee.id !== selectedEmployee.id) {
-          return employee;
-        }
+    setAttendanceMap((previous) => {
+      const existingList = previous[selectedEmployee.id] ?? [];
+      const hasRecord = existingList.some(
+        (record) => record.date === attendanceDate
+      );
 
-        const existingRecord = employee.attendance.find(
-          (record) => record.date === attendanceDate
-        );
+      const updatedList = hasRecord
+        ? existingList.map((record) =>
+            record.date === attendanceDate ? { ...record, status } : record
+          )
+        : [...existingList, { date: attendanceDate, status }];
 
-        let updatedAttendance: AttendanceRecord[];
-
-        if (existingRecord) {
-          updatedAttendance = employee.attendance.map((record) =>
-            record.date === attendanceDate
-              ? { ...record, status }
-              : record
-          );
-        } else {
-          updatedAttendance = [
-            ...employee.attendance,
-            {
-              date: attendanceDate,
-              status,
-            },
-          ];
-        }
-
-        const updatedEmployee = {
-          ...employee,
-          attendance: updatedAttendance,
-        };
-
-        setSelectedEmployee(updatedEmployee);
-
-        return updatedEmployee;
-      })
-    );
+      return {
+        ...previous,
+        [selectedEmployee.id]: updatedList,
+      };
+    });
   };
 
   const removeAttendance = () => {
     if (!selectedEmployee) return;
 
-    setEmployees((previous) =>
-      previous.map((employee) => {
-        if (employee.id !== selectedEmployee.id) {
-          return employee;
-        }
-
-        const updatedEmployee = {
-          ...employee,
-          attendance: employee.attendance.filter(
-            (record) => record.date !== attendanceDate
-          ),
-        };
-
-        setSelectedEmployee(updatedEmployee);
-
-        return updatedEmployee;
-      })
-    );
+    setAttendanceMap((previous) => {
+      const existingList = previous[selectedEmployee.id] ?? [];
+      return {
+        ...previous,
+        [selectedEmployee.id]: existingList.filter(
+          (record) => record.date !== attendanceDate
+        ),
+      };
+    });
   };
 
   const printEmployees = () => {
@@ -425,19 +641,16 @@ const Employees: React.FC = () => {
 
   return (
     <div className="employee-page">
-
       {/* PAGE HEADER */}
       <div className="employee-page-header">
         <div>
-          <div className="employee-eyebrow">
-            EMPLOYEE MANAGEMENT
-          </div>
+          <div className="employee-eyebrow">EMPLOYEE MANAGEMENT</div>
 
           <h1>Employee Details</h1>
 
           <p>
-            Manage employee information, salary, attendance and
-            employment details.
+            Manage employee information, salary, attendance and employment
+            details.
           </p>
         </div>
 
@@ -458,35 +671,45 @@ const Employees: React.FC = () => {
         </div>
       </div>
 
+      {/* ERROR ALERT */}
+      {error && (
+        <div
+          style={{
+            backgroundColor: "#fee2e2",
+            color: "#b91c1c",
+            padding: "10px 14px",
+            borderRadius: "8px",
+            fontSize: "14px",
+            marginBottom: "16px",
+            border: "1px solid #f87171",
+          }}
+        >
+          {error}
+        </div>
+      )}
+
       {/* SUMMARY CARDS */}
       <div className="employee-summary-grid">
-
         <div className="employee-summary-card">
-          <div className="summary-icon purple">
-            👥
-          </div>
+          <div className="summary-icon purple">👥</div>
 
           <div>
             <span>Total Employees</span>
-            <strong>{employees.length}</strong>
+            <strong>{stats.totalEmployees}</strong>
           </div>
         </div>
 
         <div className="employee-summary-card">
-          <div className="summary-icon green">
-            ✓
-          </div>
+          <div className="summary-icon green">✓</div>
 
           <div>
             <span>Active Employees</span>
-            <strong>{activeEmployees}</strong>
+            <strong>{stats.activeEmployees}</strong>
           </div>
         </div>
 
         <div className="employee-summary-card">
-          <div className="summary-icon orange">
-            🕘
-          </div>
+          <div className="summary-icon orange">🕘</div>
 
           <div>
             <span>Present Today</span>
@@ -495,42 +718,31 @@ const Employees: React.FC = () => {
         </div>
 
         <div className="employee-summary-card">
-          <div className="summary-icon gold">
-            ₹
-          </div>
+          <div className="summary-icon gold">₹</div>
 
           <div>
             <span>Monthly Salary</span>
-            <strong>{formatCurrency(totalSalary)}</strong>
+            <strong>{formatCurrency(stats.totalMonthlySalary)}</strong>
           </div>
         </div>
-
       </div>
 
       {/* MAIN CARD */}
       <div className="employee-main-card">
-
         <div className="employee-card-header">
           <div>
-            <div className="small-label">
-              EMPLOYEE RECORDS
-            </div>
+            <div className="small-label">EMPLOYEE RECORDS</div>
 
             <h2>Employee Management</h2>
 
-            <p>
-              View and manage all employee information.
-            </p>
+            <p>View and manage all employee information.</p>
           </div>
 
-          <div className="employee-count">
-            {filteredEmployees.length} Employees
-          </div>
+          <div className="employee-count">{employees.length} Employees</div>
         </div>
 
         {/* FILTERS */}
         <div className="employee-filters">
-
           <div className="employee-search">
             <span>⌕</span>
 
@@ -538,48 +750,34 @@ const Employees: React.FC = () => {
               type="text"
               placeholder="Search employee..."
               value={search}
-              onChange={(event) =>
-                setSearch(event.target.value)
-              }
+              onChange={(event) => setSearch(event.target.value)}
             />
           </div>
 
           <select
             value={departmentFilter}
-            onChange={(event) =>
-              setDepartmentFilter(event.target.value)
-            }
+            onChange={(event) => setDepartmentFilter(event.target.value)}
           >
             {departments.map((department) => (
-              <option
-                key={department}
-                value={department}
-              >
-                {department === "All"
-                  ? "All Departments"
-                  : department}
+              <option key={department} value={department}>
+                {department === "All" ? "All Departments" : department}
               </option>
             ))}
           </select>
 
           <select
             value={statusFilter}
-            onChange={(event) =>
-              setStatusFilter(event.target.value)
-            }
+            onChange={(event) => setStatusFilter(event.target.value)}
           >
             <option value="All">All Status</option>
             <option value="Active">Active</option>
             <option value="Inactive">Inactive</option>
           </select>
-
         </div>
 
         {/* TABLE */}
         <div className="employee-table-wrapper">
-
           <table className="employee-table">
-
             <thead>
               <tr>
                 <th>#</th>
@@ -596,199 +794,142 @@ const Employees: React.FC = () => {
             </thead>
 
             <tbody>
-
-              {filteredEmployees.map((employee, index) => {
-
-                const present = getAttendanceCount(
-                  employee,
-                  "Present"
-                );
-
-                const absent = getAttendanceCount(
-                  employee,
-                  "Absent"
-                );
-
-                return (
-                  <tr key={employee.id}>
-
-                    <td>
-                      <span className="row-number">
-                        {String(index + 1).padStart(2, "0")}
-                      </span>
-                    </td>
-
-                    <td>
-
-                      {employee.photo ? (
-                        <img
-                          src={employee.photo}
-                          className="employee-avatar-image"
-                          alt={employee.name}
-                        />
-                      ) : (
-                        <div className="employee-avatar">
-                          {getInitials(employee.name)}
-                        </div>
-                      )}
-
-                    </td>
-
-                    <td>
-                      <div className="employee-name-cell">
-
-                        <strong>
-                          {employee.name}
-                        </strong>
-
-                        <span>
-                          {employee.employeeId}
-                        </span>
-
-                      </div>
-                    </td>
-
-                    <td>
-                      <span className="designation-text">
-                        {employee.designation || "-"}
-                      </span>
-                    </td>
-
-                    <td>
-                      {employee.department || "-"}
-                    </td>
-
-                    <td>
-                      {employee.phone || "-"}
-                    </td>
-
-                    <td>
-                      <strong className="salary-text">
-                        {formatCurrency(employee.salary)}
-                      </strong>
-                    </td>
-
-                    <td>
-                      <button
-                        className="attendance-mini"
-                        onClick={() =>
-                          openAttendance(employee)
-                        }
-                      >
-                        <span className="attendance-present">
-                          P {present}
-                        </span>
-
-                        <span className="attendance-absent">
-                          A {absent}
-                        </span>
-                      </button>
-                    </td>
-
-                    <td>
-
-                      <span
-                        className={`employee-status ${
-                          employee.status === "Active"
-                            ? "active"
-                            : "inactive"
-                        }`}
-                      >
-                        <span></span>
-                        {employee.status}
-                      </span>
-
-                    </td>
-
-                    <td>
-
-                      <div className="action-buttons">
-
-                        <button
-                          className="action-button attendance"
-                          title="Attendance"
-                          onClick={() =>
-                            openAttendance(employee)
-                          }
-                        >
-                          📅
-                        </button>
-
-                        <button
-                          className="action-button edit"
-                          title="Edit"
-                          onClick={() =>
-                            openEditEmployee(employee)
-                          }
-                        >
-                          ✎
-                        </button>
-
-                        <button
-                          className="action-button delete"
-                          title="Delete"
-                          onClick={() =>
-                            confirmDelete(employee)
-                          }
-                        >
-                          🗑
-                        </button>
-
-                      </div>
-
-                    </td>
-
-                  </tr>
-                );
-              })}
-
-              {filteredEmployees.length === 0 && (
+              {isLoading ? (
                 <tr>
-                  <td
-                    colSpan={10}
-                    className="empty-table"
-                  >
-                    <div className="empty-icon">
-                      👤
-                    </div>
+                  <td colSpan={10} className="empty-table">
+                    <strong>Loading employees...</strong>
+                  </td>
+                </tr>
+              ) : (
+                employees.map((employee, index) => {
+                  const present = getAttendanceCount(employee.id, "Present");
+                  const absent = getAttendanceCount(employee.id, "Absent");
 
-                    <strong>
-                      No employees found
-                    </strong>
+                  return (
+                    <tr key={employee.id}>
+                      <td>
+                        <span className="row-number">
+                          {String(index + 1).padStart(2, "0")}
+                        </span>
+                      </td>
 
-                    <span>
-                      Try changing your search or filters.
-                    </span>
+                      <td>
+                        {employee.photo ? (
+                          <img
+                            src={employee.photo}
+                            className="employee-avatar-image"
+                            alt={employee.name}
+                          />
+                        ) : (
+                          <div className="employee-avatar">
+                            {getInitials(employee.name)}
+                          </div>
+                        )}
+                      </td>
+
+                      <td>
+                        <div className="employee-name-cell">
+                          <strong>{employee.name}</strong>
+                          <span>{employee.employeeId}</span>
+                        </div>
+                      </td>
+
+                      <td>
+                        <span className="designation-text">
+                          {employee.designation || "-"}
+                        </span>
+                      </td>
+
+                      <td>{employee.department || "-"}</td>
+
+                      <td>{employee.phone || "-"}</td>
+
+                      <td>
+                        <strong className="salary-text">
+                          {formatCurrency(employee.salary)}
+                        </strong>
+                      </td>
+
+                      <td>
+                        <button
+                          className="attendance-mini"
+                          onClick={() => openAttendance(employee)}
+                        >
+                          <span className="attendance-present">
+                            P {present}
+                          </span>
+
+                          <span className="attendance-absent">A {absent}</span>
+                        </button>
+                      </td>
+
+                      <td>
+                        <span
+                          className={`employee-status ${
+                            employee.status === "Active" ? "active" : "inactive"
+                          }`}
+                        >
+                          <span></span>
+                          {employee.status}
+                        </span>
+                      </td>
+
+                      <td>
+                        <div className="action-buttons">
+                          <button
+                            className="action-button attendance"
+                            title="Attendance"
+                            onClick={() => openAttendance(employee)}
+                          >
+                            📅
+                          </button>
+
+                          <button
+                            className="action-button edit"
+                            title="Edit"
+                            onClick={() => openEditEmployee(employee)}
+                          >
+                            ✎
+                          </button>
+
+                          <button
+                            className="action-button delete"
+                            title="Delete"
+                            onClick={() => confirmDelete(employee)}
+                          >
+                            🗑
+                          </button>
+                        </div>
+                      </td>
+                    </tr>
+                  );
+                })
+              )}
+
+              {!isLoading && employees.length === 0 && (
+                <tr>
+                  <td colSpan={10} className="empty-table">
+                    <div className="empty-icon">👤</div>
+                    <strong>No employees found</strong>
+                    <span>Try changing your search or filters.</span>
                   </td>
                 </tr>
               )}
-
             </tbody>
-
           </table>
-
         </div>
 
         {/* FOOTER */}
         <div className="employee-table-footer">
-
           <div>
-            Showing{" "}
-            <strong>
-              {filteredEmployees.length}
-            </strong>{" "}
-            of{" "}
-            <strong>{employees.length}</strong>{" "}
-            employees
+            Showing <strong>{employees.length}</strong> of{" "}
+            <strong>{stats.totalEmployees}</strong> employees
           </div>
 
           <div className="employee-footer-right">
-            Inactive:{" "}
-            <strong>{inactiveEmployees}</strong>
+            Inactive: <strong>{stats.inactiveEmployees}</strong>
           </div>
-
         </div>
-
       </div>
 
       {/* EMPLOYEE MODAL */}
@@ -796,288 +937,201 @@ const Employees: React.FC = () => {
         <div
           className="employee-modal-overlay"
           onMouseDown={(event) => {
-            if (event.target === event.currentTarget) {
+            if (event.target === event.currentTarget && !isSaving) {
               setShowEmployeeModal(false);
             }
           }}
         >
-
           <div className="employee-modal">
-
             <div className="modal-header">
-
               <div>
-                <div className="small-label">
-                  EMPLOYEE INFORMATION
-                </div>
+                <div className="small-label">EMPLOYEE INFORMATION</div>
 
-                <h2>
-                  {employees.some(
-                    (employee) =>
-                      employee.id === editingEmployee.id
-                  )
-                    ? "Edit Employee"
-                    : "Add Employee"}
-                </h2>
+                <h2>{isEditing ? "Edit Employee" : "Add Employee"}</h2>
 
-                <p>
-                  Enter employee details below.
-                </p>
+                <p>Enter employee details below.</p>
               </div>
 
               <button
+                type="button"
                 className="modal-close"
-                onClick={() =>
-                  setShowEmployeeModal(false)
-                }
+                disabled={isSaving}
+                onClick={() => setShowEmployeeModal(false)}
               >
                 ×
               </button>
-
             </div>
 
             <form onSubmit={saveEmployee}>
+              {formError && (
+                <div
+                  style={{
+                    backgroundColor: "#fee2e2",
+                    color: "#b91c1c",
+                    padding: "10px 14px",
+                    borderRadius: "8px",
+                    fontSize: "14px",
+                    marginBottom: "16px",
+                    border: "1px solid #f87171",
+                  }}
+                >
+                  {formError}
+                </div>
+              )}
 
               {/* PHOTO */}
               <div className="photo-upload-section">
-
                 <div className="large-profile-photo">
-
                   {editingEmployee.photo ? (
-                    <img
-                      src={editingEmployee.photo}
-                      alt="Employee"
-                    />
+                    <img src={editingEmployee.photo} alt="Employee" />
                   ) : (
                     <span>
                       {editingEmployee.name
-                        ? getInitials(
-                            editingEmployee.name
-                          )
+                        ? getInitials(editingEmployee.name)
                         : "👤"}
                     </span>
                   )}
-
                 </div>
 
                 <div className="photo-upload-info">
+                  <strong>Employee Photo</strong>
 
-                  <strong>
-                    Employee Photo
-                  </strong>
-
-                  <p>
-                    Upload JPG, PNG or WEBP image.
-                  </p>
+                  <p>Upload JPG, PNG or WEBP image.</p>
 
                   <label className="upload-photo-button">
                     📷 Change Photo
-
                     <input
                       type="file"
                       accept="image/png,image/jpeg,image/webp"
                       onChange={handlePhotoChange}
                     />
                   </label>
-
                 </div>
-
               </div>
 
               {/* FORM GRID */}
               <div className="employee-form-grid">
-
                 <div className="form-field">
-                  <label>
-                    Employee ID *
-                  </label>
+                  <label>Employee ID *</label>
 
                   <input
                     value={editingEmployee.employeeId}
                     onChange={(event) =>
-                      handleInputChange(
-                        "employeeId",
-                        event.target.value
-                      )
+                      handleInputChange("employeeId", event.target.value)
                     }
                     placeholder="EMP001"
                   />
                 </div>
 
                 <div className="form-field">
-                  <label>
-                    Full Name *
-                  </label>
+                  <label>Full Name *</label>
 
                   <input
                     value={editingEmployee.name}
                     onChange={(event) =>
-                      handleInputChange(
-                        "name",
-                        event.target.value
-                      )
+                      handleInputChange("name", event.target.value)
                     }
                     placeholder="Enter employee name"
                   />
                 </div>
 
                 <div className="form-field">
-                  <label>
-                    Designation
-                  </label>
+                  <label>Designation</label>
 
                   <input
                     value={editingEmployee.designation}
                     onChange={(event) =>
-                      handleInputChange(
-                        "designation",
-                        event.target.value
-                      )
+                      handleInputChange("designation", event.target.value)
                     }
                     placeholder="e.g. Goldsmith"
                   />
                 </div>
 
                 <div className="form-field">
-                  <label>
-                    Department
-                  </label>
+                  <label>Department</label>
 
                   <select
                     value={editingEmployee.department}
                     onChange={(event) =>
-                      handleInputChange(
-                        "department",
-                        event.target.value
-                      )
+                      handleInputChange("department", event.target.value)
                     }
                   >
-                    <option value="">
-                      Select Department
-                    </option>
-                    <option value="Manufacturing">
-                      Manufacturing
-                    </option>
-                    <option value="Design">
-                      Design
-                    </option>
-                    <option value="Sales">
-                      Sales
-                    </option>
-                    <option value="Accounts">
-                      Accounts
-                    </option>
-                    <option value="Administration">
-                      Administration
-                    </option>
-                    <option value="HR">
-                      HR
-                    </option>
+                    <option value="">Select Department</option>
+                    {BASE_DEPARTMENTS.map((dept) => (
+                      <option key={dept} value={dept}>
+                        {dept}
+                      </option>
+                    ))}
                   </select>
                 </div>
 
                 <div className="form-field">
-                  <label>
-                    Phone Number
-                  </label>
+                  <label>Phone Number</label>
 
                   <input
                     value={editingEmployee.phone}
                     onChange={(event) =>
-                      handleInputChange(
-                        "phone",
-                        event.target.value
-                      )
+                      handleInputChange("phone", event.target.value)
                     }
                     placeholder="9876543210"
                   />
                 </div>
 
                 <div className="form-field">
-                  <label>
-                    Email
-                  </label>
+                  <label>Email</label>
 
                   <input
                     type="email"
                     value={editingEmployee.email}
                     onChange={(event) =>
-                      handleInputChange(
-                        "email",
-                        event.target.value
-                      )
+                      handleInputChange("email", event.target.value)
                     }
                     placeholder="employee@example.com"
                   />
                 </div>
 
                 <div className="form-field">
-                  <label>
-                    Date of Birth
-                  </label>
+                  <label>Date of Birth</label>
 
                   <input
                     type="date"
                     value={editingEmployee.dateOfBirth}
                     onChange={(event) =>
-                      handleInputChange(
-                        "dateOfBirth",
-                        event.target.value
-                      )
+                      handleInputChange("dateOfBirth", event.target.value)
                     }
                   />
                 </div>
 
                 <div className="form-field">
-                  <label>
-                    Gender
-                  </label>
+                  <label>Gender</label>
 
                   <select
                     value={editingEmployee.gender}
                     onChange={(event) =>
-                      handleInputChange(
-                        "gender",
-                        event.target.value
-                      )
+                      handleInputChange("gender", event.target.value)
                     }
                   >
-                    <option value="">
-                      Select Gender
-                    </option>
-                    <option value="Male">
-                      Male
-                    </option>
-                    <option value="Female">
-                      Female
-                    </option>
-                    <option value="Other">
-                      Other
-                    </option>
+                    <option value="">Select Gender</option>
+                    <option value="Male">Male</option>
+                    <option value="Female">Female</option>
+                    <option value="Other">Other</option>
                   </select>
                 </div>
 
                 <div className="form-field">
-                  <label>
-                    Joining Date
-                  </label>
+                  <label>Joining Date</label>
 
                   <input
                     type="date"
                     value={editingEmployee.joiningDate}
                     onChange={(event) =>
-                      handleInputChange(
-                        "joiningDate",
-                        event.target.value
-                      )
+                      handleInputChange("joiningDate", event.target.value)
                     }
                   />
                 </div>
 
                 <div className="form-field">
-                  <label>
-                    Monthly Salary
-                  </label>
+                  <label>Monthly Salary</label>
 
                   <div className="salary-input">
                     <span>₹</span>
@@ -1087,88 +1141,61 @@ const Employees: React.FC = () => {
                       min="0"
                       value={editingEmployee.salary}
                       onChange={(event) =>
-                        handleInputChange(
-                          "salary",
-                          Number(event.target.value)
-                        )
+                        handleInputChange("salary", Number(event.target.value))
                       }
                     />
                   </div>
                 </div>
 
                 <div className="form-field">
-                  <label>
-                    Employment Status
-                  </label>
+                  <label>Employment Status</label>
 
                   <select
                     value={editingEmployee.status}
                     onChange={(event) =>
                       handleInputChange(
                         "status",
-                        event.target.value as
-                          | "Active"
-                          | "Inactive"
+                        event.target.value as "Active" | "Inactive"
                       )
                     }
                   >
-                    <option value="Active">
-                      Active
-                    </option>
-
-                    <option value="Inactive">
-                      Inactive
-                    </option>
+                    <option value="Active">Active</option>
+                    <option value="Inactive">Inactive</option>
                   </select>
                 </div>
 
                 <div className="form-field">
-                  <label>
-                    Emergency Contact
-                  </label>
+                  <label>Emergency Contact</label>
 
                   <input
-                    value={
-                      editingEmployee.emergencyContact
-                    }
+                    value={editingEmployee.emergencyContact}
                     onChange={(event) =>
-                      handleInputChange(
-                        "emergencyContact",
-                        event.target.value
-                      )
+                      handleInputChange("emergencyContact", event.target.value)
                     }
                     placeholder="Emergency phone"
                   />
                 </div>
 
                 <div className="form-field full-width">
-                  <label>
-                    Address
-                  </label>
+                  <label>Address</label>
 
                   <textarea
                     rows={3}
                     value={editingEmployee.address}
                     onChange={(event) =>
-                      handleInputChange(
-                        "address",
-                        event.target.value
-                      )
+                      handleInputChange("address", event.target.value)
                     }
                     placeholder="Employee address"
                   />
                 </div>
-
               </div>
 
               <div className="modal-footer">
-
                 <button
                   type="button"
                   className="cancel-button"
-                  onClick={() =>
-                    setShowEmployeeModal(false)
-                  }
+                  disabled={isSaving}
+                  onClick={() => setShowEmployeeModal(false)}
                 >
                   Cancel
                 </button>
@@ -1176,16 +1203,14 @@ const Employees: React.FC = () => {
                 <button
                   type="submit"
                   className="save-button"
+                  disabled={isSaving}
+                  style={{ opacity: isSaving ? 0.7 : 1 }}
                 >
-                  ✓ Save Employee
+                  {isSaving ? "Saving..." : "✓ Save Employee"}
                 </button>
-
               </div>
-
             </form>
-
           </div>
-
         </div>
       )}
 
@@ -1199,13 +1224,9 @@ const Employees: React.FC = () => {
             }
           }}
         >
-
           <div className="attendance-modal">
-
             <div className="modal-header">
-
               <div className="attendance-person">
-
                 {selectedEmployee.photo ? (
                   <img
                     src={selectedEmployee.photo}
@@ -1213,206 +1234,149 @@ const Employees: React.FC = () => {
                   />
                 ) : (
                   <div className="employee-avatar large">
-                    {getInitials(
-                      selectedEmployee.name
-                    )}
+                    {getInitials(selectedEmployee.name)}
                   </div>
                 )}
 
                 <div>
-                  <div className="small-label">
-                    ATTENDANCE
-                  </div>
+                  <div className="small-label">ATTENDANCE</div>
 
-                  <h2>
-                    {selectedEmployee.name}
-                  </h2>
+                  <h2>{selectedEmployee.name}</h2>
 
                   <p>
                     {selectedEmployee.employeeId} ·{" "}
                     {selectedEmployee.designation}
                   </p>
                 </div>
-
               </div>
 
               <button
+                type="button"
                 className="modal-close"
-                onClick={() =>
-                  setShowAttendanceModal(false)
-                }
+                onClick={() => setShowAttendanceModal(false)}
               >
                 ×
               </button>
-
             </div>
 
             {/* ATTENDANCE SUMMARY */}
             <div className="attendance-summary">
-
               <div>
                 <span>Present</span>
                 <strong className="green-text">
-                  {getAttendanceCount(
-                    selectedEmployee,
-                    "Present"
-                  )}
+                  {getAttendanceCount(selectedEmployee.id, "Present")}
                 </strong>
               </div>
 
               <div>
                 <span>Absent</span>
                 <strong className="red-text">
-                  {getAttendanceCount(
-                    selectedEmployee,
-                    "Absent"
-                  )}
+                  {getAttendanceCount(selectedEmployee.id, "Absent")}
                 </strong>
               </div>
 
               <div>
                 <span>Leave</span>
                 <strong className="orange-text">
-                  {getAttendanceCount(
-                    selectedEmployee,
-                    "Leave"
-                  )}
+                  {getAttendanceCount(selectedEmployee.id, "Leave")}
                 </strong>
               </div>
 
               <div>
                 <span>Half Day</span>
                 <strong>
-                  {getAttendanceCount(
-                    selectedEmployee,
-                    "Half Day"
-                  )}
+                  {getAttendanceCount(selectedEmployee.id, "Half Day")}
                 </strong>
               </div>
-
             </div>
 
             <div className="attendance-date-section">
-
-              <label>
-                Select Date
-              </label>
+              <label>Select Date</label>
 
               <input
                 type="date"
                 value={attendanceDate}
-                onChange={(event) =>
-                  setAttendanceDate(
-                    event.target.value
-                  )
-                }
+                onChange={(event) => setAttendanceDate(event.target.value)}
               />
-
             </div>
 
             <div className="attendance-current">
-
               <span>
-                Attendance for{" "}
-                <strong>
-                  {formatDate(attendanceDate)}
-                </strong>
+                Attendance for <strong>{formatDate(attendanceDate)}</strong>
               </span>
 
               <strong>
-                {getAttendanceForDate(
-                  selectedEmployee,
-                  attendanceDate
-                ) || "Not Marked"}
+                {getAttendanceForDate(selectedEmployee.id, attendanceDate) ||
+                  "Not Marked"}
               </strong>
-
             </div>
 
             <div className="attendance-buttons">
-
               <button
+                type="button"
                 className="attendance-status-button present"
-                onClick={() =>
-                  updateAttendance("Present")
-                }
+                onClick={() => updateAttendance("Present")}
               >
                 <span>✓</span>
                 Present
               </button>
 
               <button
+                type="button"
                 className="attendance-status-button absent"
-                onClick={() =>
-                  updateAttendance("Absent")
-                }
+                onClick={() => updateAttendance("Absent")}
               >
                 <span>×</span>
                 Absent
               </button>
 
               <button
+                type="button"
                 className="attendance-status-button leave"
-                onClick={() =>
-                  updateAttendance("Leave")
-                }
+                onClick={() => updateAttendance("Leave")}
               >
                 <span>◷</span>
                 Leave
               </button>
 
               <button
+                type="button"
                 className="attendance-status-button half"
-                onClick={() =>
-                  updateAttendance("Half Day")
-                }
+                onClick={() => updateAttendance("Half Day")}
               >
                 <span>½</span>
                 Half Day
               </button>
-
             </div>
 
             <div className="attendance-history">
-
               <div className="history-header">
-                <strong>
-                  Attendance History
-                </strong>
+                <strong>Attendance History</strong>
 
                 <button
+                  type="button"
                   onClick={removeAttendance}
                   disabled={
-                    !getAttendanceForDate(
-                      selectedEmployee,
-                      attendanceDate
-                    )
+                    !getAttendanceForDate(selectedEmployee.id, attendanceDate)
                   }
                 >
                   Remove selected
                 </button>
               </div>
 
-              {selectedEmployee.attendance.length ===
-                0 ? (
-                <div className="no-attendance">
-                  No attendance records yet.
-                </div>
+              {getEmployeeAttendance(selectedEmployee.id).length === 0 ? (
+                <div className="no-attendance">No attendance records yet.</div>
               ) : (
                 <div className="attendance-history-list">
-
-                  {[...selectedEmployee.attendance]
-                    .sort((a, b) =>
-                      b.date.localeCompare(a.date)
-                    )
+                  {[...getEmployeeAttendance(selectedEmployee.id)]
+                    .sort((a, b) => b.date.localeCompare(a.date))
                     .slice(0, 10)
                     .map((record) => (
                       <div
                         className="attendance-history-row"
                         key={record.date}
                       >
-                        <span>
-                          {formatDate(record.date)}
-                        </span>
+                        <span>{formatDate(record.date)}</span>
 
                         <strong
                           className={`history-status ${record.status
@@ -1423,64 +1387,49 @@ const Employees: React.FC = () => {
                         </strong>
                       </div>
                     ))}
-
                 </div>
               )}
-
             </div>
-
           </div>
-
         </div>
       )}
 
       {/* DELETE CONFIRMATION */}
       {showDeleteConfirm && employeeToDelete && (
         <div className="employee-modal-overlay">
-
           <div className="delete-modal">
+            <div className="delete-icon">🗑</div>
 
-            <div className="delete-icon">
-              🗑
-            </div>
-
-            <h2>
-              Delete Employee?
-            </h2>
+            <h2>Delete Employee?</h2>
 
             <p>
               Are you sure you want to delete{" "}
-              <strong>
-                {employeeToDelete.name}
-              </strong>
-              ?
+              <strong>{employeeToDelete.name}</strong>?
             </p>
 
             <div className="delete-actions">
-
               <button
+                type="button"
                 className="cancel-button"
-                onClick={() =>
-                  setShowDeleteConfirm(false)
-                }
+                disabled={isDeleting}
+                onClick={() => setShowDeleteConfirm(false)}
               >
                 Cancel
               </button>
 
               <button
+                type="button"
                 className="delete-confirm-button"
+                disabled={isDeleting}
+                style={{ opacity: isDeleting ? 0.7 : 1 }}
                 onClick={deleteEmployee}
               >
-                Delete Employee
+                {isDeleting ? "Deleting..." : "Delete Employee"}
               </button>
-
             </div>
-
           </div>
-
         </div>
       )}
-
     </div>
   );
 };
