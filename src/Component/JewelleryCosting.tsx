@@ -60,7 +60,7 @@ interface ApiSingleResponse {
 
 // Matches LoginPage.tsx and Employees.tsx
 const BASE_URL = (
-  import.meta.env.VITE_API_URL || "http://jwlapi.doasp.net"//"http://localhost/JwlApi"
+  import.meta.env.VITE_API_URL || "https://jwlapi.doasp.net"//"http://localhost/JwlApi"
 ).replace(/\/+$/, "");
 
 const API_PATH = "/api/jewellerycostings";
