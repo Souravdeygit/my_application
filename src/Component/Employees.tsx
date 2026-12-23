@@ -1,5 +1,9 @@
 import React, { useCallback, useEffect, useMemo, useState } from "react";
 import "./Employees.css";
+import {
+  resolveAssetUrl,
+  apiRequest,
+} from "./apiClient";
 
 type AttendanceStatus = "Present" | "Absent" | "Leave" | "Half Day";
 
@@ -79,26 +83,7 @@ const BASE_DEPARTMENTS = [
   "HR",
 ];
 
-// Matches LoginPage.tsx
-const BASE_URL = (
-  import.meta.env.VITE_API_URL || "https://jwlapi.doasp.net"//"http://localhost/JwlApi"
-).replace(/\/+$/, "");
-
-const getAuthToken = (): string | null => {
-  return localStorage.getItem("token") || sessionStorage.getItem("token");
-};
-
-const resolvePhotoUrl = (photo?: string | null): string => {
-  if (!photo) return "";
-  if (
-    photo.startsWith("http://") ||
-    photo.startsWith("https://") ||
-    photo.startsWith("data:")
-  ) {
-    return photo;
-  }
-  return `${BASE_URL}${photo.startsWith("/") ? photo : `/${photo}`}`;
-};
+const resolvePhotoUrl = resolveAssetUrl;
 
 const toDateInputValue = (value?: string | null): string => {
   if (!value) return "";
@@ -176,80 +161,7 @@ const buildEmployeeFormData = (
   return formData;
 };
 
-async function apiRequest<T>(
-  path: string,
-  options: RequestInit = {}
-): Promise<T> {
-  const token = getAuthToken();
-  if (!token) {
-    throw new Error("You are not logged in. Please sign in first.");
-  }
-
-  const normalizedPath = path.startsWith("/") ? path : `/${path}`;
-  const url = `${BASE_URL}${normalizedPath}`;
-
-  const headers = new Headers(options.headers);
-  headers.set("Accept", "application/json");
-  headers.set("Authorization", `Bearer ${token}`);
-  // Do NOT set Content-Type when body is FormData; browser sets boundary automatically
-
-  let response: Response;
-  try {
-    response = await fetch(url, {
-      ...options,
-      headers,
-    });
-  } catch (networkError: unknown) {
-    if (networkError instanceof DOMException && networkError.name === "AbortError") {
-      throw networkError;
-    }
-    throw new Error(
-      `Network/CORS error calling ${url}. If Swagger works at ${BASE_URL}, allow this frontend origin and Authorization header in ASP.NET Core CORS.`
-    );
-  }
-
-  const text = await response.text();
-  let parsed: unknown = null;
-
-  if (text) {
-    try {
-      parsed = JSON.parse(text);
-    } catch {
-      if (!response.ok) {
-        throw new Error(text);
-      }
-    }
-  }
-
-  if (!response.ok) {
-    if (response.status === 401) {
-      throw new Error("Session expired or unauthorized (401). Please sign in again.");
-    }
-
-    let serverMessage = `Request failed with status ${response.status}`;
-
-    if (typeof parsed === "object" && parsed !== null) {
-      const obj = parsed as {
-        message?: unknown;
-        title?: unknown;
-        errors?: Record<string, string[]>;
-      };
-
-      if (typeof obj.message === "string" && obj.message.trim()) {
-        serverMessage = obj.message;
-      } else if (obj.errors && typeof obj.errors === "object") {
-        const validationMessages = Object.values(obj.errors).flat().join(" ");
-        serverMessage = validationMessages || serverMessage;
-      } else if (typeof obj.title === "string" && obj.title.trim()) {
-        serverMessage = obj.title;
-      }
-    }
-
-    throw new Error(serverMessage);
-  }
-
-  return (parsed ?? {}) as T;
-}
+// apiRequest imported from ./apiClient
 
 const today = () => {
   return new Date().toISOString().split("T")[0];

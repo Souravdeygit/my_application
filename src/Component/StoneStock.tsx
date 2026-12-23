@@ -1,7 +1,8 @@
 import React, { useEffect, useMemo, useState } from "react";
 import "./StoneStock.css";
+import { apiRequest } from "./apiClient";
 
-interface Stone {
+interface ApiStone {
   id: number;
   stoneType: string;
   stoneName: string;
@@ -10,6 +11,21 @@ interface Stone {
   count: number;
   price: number;
 }
+
+interface ApiListResponse {
+  success: boolean;
+  count: number;
+  data: ApiStone[];
+  message?: string;
+}
+
+interface ApiSingleResponse {
+  success: boolean;
+  message?: string;
+  data?: ApiStone;
+}
+
+type Stone = ApiStone;
 
 const STORAGE_KEY = "jewelleryStoneStock";
 
@@ -74,19 +90,23 @@ const StoneStock: React.FC = () => {
 
   const [savedMessage, setSavedMessage] = useState("");
 
-  // Load saved data
+  // Load saved data from API
   useEffect(() => {
-    const savedData = localStorage.getItem(STORAGE_KEY);
-
-    if (savedData) {
-      try {
-        setStones(JSON.parse(savedData));
-      } catch {
-        setStones(defaultStones);
-      }
-    } else {
-      setStones(defaultStones);
-    }
+    let cancelled = false;
+    apiRequest<ApiListResponse>("/api/stones")
+      .then((result) => {
+        if (cancelled) return;
+        if (Array.isArray(result.data)) setStones(result.data);
+      })
+      .catch(() => {
+        const savedData = localStorage.getItem(STORAGE_KEY);
+        if (savedData) {
+          try { setStones(JSON.parse(savedData)); } catch { setStones(defaultStones); }
+        } else {
+          setStones(defaultStones);
+        }
+      });
+    return () => { cancelled = true; };
   }, []);
 
   // Save data automatically whenever stock changes
@@ -185,7 +205,7 @@ const StoneStock: React.FC = () => {
   };
 
   // Save Stone
-  const handleSave = (e: React.FormEvent) => {
+  const handleSave = async (e: React.FormEvent) => {
     e.preventDefault();
 
     if (
@@ -208,38 +228,44 @@ const StoneStock: React.FC = () => {
       return;
     }
 
-    if (editingId !== null) {
-      setStones((previous) =>
-        previous.map((stone) =>
-          stone.id === editingId
-            ? {
-                ...stone,
-                stoneType: form.stoneType,
-                stoneName: form.stoneName,
-                stoneSize: form.stoneSize,
-                stoneCategory: form.stoneCategory,
-                count,
-                price,
-              }
-            : stone
-        )
-      );
+    const payload = {
+      stoneType: form.stoneType,
+      stoneName: form.stoneName,
+      stoneSize: form.stoneSize,
+      stoneCategory: form.stoneCategory,
+      count,
+      price,
+    };
 
-      showSavedMessage("Stone stock updated successfully.");
-    } else {
-      const newStone: Stone = {
-        id: Date.now(),
-        stoneType: form.stoneType,
-        stoneName: form.stoneName,
-        stoneSize: form.stoneSize,
-        stoneCategory: form.stoneCategory,
-        count,
-        price,
-      };
-
-      setStones((previous) => [...previous, newStone]);
-
-      showSavedMessage("New stone added successfully.");
+    try {
+      if (editingId !== null) {
+        await apiRequest<ApiSingleResponse>(`/api/stones/${editingId}`, {
+          method: "PUT",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload),
+        });
+        setStones((previous) =>
+          previous.map((stone) =>
+            stone.id === editingId ? { ...stone, ...payload } : stone
+          )
+        );
+        showSavedMessage("Stone stock updated successfully.");
+      } else {
+        const result = await apiRequest<ApiSingleResponse>("/api/stones", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload),
+        });
+        const newStone: Stone = {
+          id: result.data?.id ?? Date.now(),
+          ...payload,
+        };
+        setStones((previous) => [...previous, newStone]);
+        showSavedMessage("New stone added successfully.");
+      }
+    } catch (err) {
+      alert(err instanceof Error ? err.message : "Failed to save stone.");
+      return;
     }
 
     setShowModal(false);
@@ -248,18 +274,24 @@ const StoneStock: React.FC = () => {
   };
 
   // Delete
-  const handleDelete = (id: number) => {
+  const handleDelete = async (id: number) => {
     const confirmed = window.confirm(
       "Are you sure you want to delete this stone stock?"
     );
 
     if (!confirmed) return;
 
-    setStones((previous) =>
-      previous.filter((stone) => stone.id !== id)
-    );
-
-    showSavedMessage("Stone stock deleted.");
+    try {
+      await apiRequest<ApiSingleResponse>(`/api/stones/${id}`, {
+        method: "DELETE",
+      });
+      setStones((previous) =>
+        previous.filter((stone) => stone.id !== id)
+      );
+      showSavedMessage("Stone stock deleted.");
+    } catch (err) {
+      alert(err instanceof Error ? err.message : "Failed to delete stone.");
+    }
   };
 
   // Change stock directly

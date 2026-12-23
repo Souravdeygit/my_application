@@ -1,6 +1,9 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import "./LoginPage.css";
+import { apiRequest } from "./apiClient";
+
+
 
 export interface LoginRequest {
   email: string;
@@ -32,62 +35,7 @@ function LoginPage() {
   const [error, setError] = useState<string>("");
   const [isLoading, setIsLoading] = useState<boolean>(false);
 
-const BASE_URL = (
-  import.meta.env.VITE_API_URL ||"https://jwlapi.doasp.net"//"http://localhost/JwlApi" //"http://localhost:5293"
-).replace(/\/+$/, "");
 
-async function postJson<TRequest, TResponse>(
-  path: string,
-  payload: TRequest
-): Promise<TResponse> {
-  const normalizedPath = path.startsWith("/") ? path : `/${path}`;
-  const url = `${BASE_URL}${normalizedPath}`;
-
-  let response: Response;
-  try {
-    response = await fetch(url, {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        Accept: "application/json",
-      },
-      body: JSON.stringify(payload),
-    });
-  } catch (networkError: unknown) {
-    // Browsers throw TypeError on CORS block, network drop, or blocked localhost/HTTPS redirect
-    const hint =
-      networkError instanceof TypeError
-        ? `Network/CORS error calling ${url}. If Swagger works at ${BASE_URL}, allow this frontend origin in ASP.NET Core CORS.`
-        : "Unexpected network error.";
-    throw new Error(hint);
-  }
-
-  const text = await response.text();
-  let parsed: unknown = null;
-
-  if (text) {
-    try {
-      parsed = JSON.parse(text);
-    } catch {
-      if (!response.ok) {
-        throw new Error(text);
-      }
-    }
-  }
-
-  if (!response.ok) {
-    const serverMessage =
-      typeof parsed === "object" &&
-      parsed !== null &&
-      "message" in parsed &&
-      typeof (parsed as { message?: unknown }).message === "string"
-        ? (parsed as { message: string }).message
-        : `Request failed with status ${response.status}`;
-    throw new Error(serverMessage);
-  }
-
-  return (parsed ?? {}) as TResponse;
-}
 
 const handleSubmit = async (e: React.FormEvent<HTMLFormElement>): Promise<void> => {
   e.preventDefault();
@@ -102,10 +50,11 @@ const handleSubmit = async (e: React.FormEvent<HTMLFormElement>): Promise<void> 
   };
 
   try {
-    const data = await postJson<LoginRequest, LoginResponse>(
-      "/api/Values/login",
-      payload
-    );
+   const data = await apiRequest<LoginResponse>("/api/Values/login", {
+  method: "POST",
+  body: JSON.stringify(payload),
+  requiresAuth: false, // login doesn't have a JWT token yet
+});
 
     const jwtToken = data.token ?? data.accessToken;
     if (!jwtToken) {
