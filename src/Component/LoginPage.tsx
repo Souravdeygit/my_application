@@ -93,8 +93,8 @@ storage.setItem("user", JSON.stringify(user));
           <div className="login-left-content">
             {/* Logo */}
             <div className="login-brand">
-              <div className="login-brand-icon">✦</div>
-              <span>My Jewellery</span>
+              {/* <div className="login-brand-icon">✦</div> */}
+              <span>✦ My Jewellery ✦</span>
             </div>
 
             {/* Main Message */}
@@ -158,9 +158,27 @@ storage.setItem("user", JSON.stringify(user));
           <div className="login-form-container">
             {/* Mobile Logo */}
             <div className="mobile-brand">
-              <div className="mobile-brand-icon">C</div>
-              <span>DevFlow</span>
-            </div>
+  <div className="mobile-brand-icon" aria-hidden="true">
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
+      <path
+        d="M6 3H18L22 9L12 21L2 9L6 3Z"
+        stroke="currentColor"
+        strokeWidth="1.8"
+        strokeLinejoin="round"
+      />
+      <path
+        d="M2 9H22M12 21L8.5 9L12 3L15.5 9L12 21Z"
+        stroke="currentColor"
+        strokeWidth="1.4"
+        strokeLinejoin="round"
+      />
+    </svg>
+  </div>
+  <span className="mobile-brand-text">
+    <span className="brand-sparkle">✦</span> My Jewellery{" "}
+    <span className="brand-sparkle">✦</span>
+  </span>
+</div>
 
             {/* Header */}
             <div className="login-header">
