@@ -93,8 +93,8 @@ storage.setItem("user", JSON.stringify(user));
           <div className="login-left-content">
             {/* Logo */}
             <div className="login-brand">
-              <div className="login-brand-icon">C</div>
-              <span>DevFlow</span>
+              <div className="login-brand-icon">✦</div>
+              <span>My Jewellery</span>
             </div>
 
             {/* Main Message */}

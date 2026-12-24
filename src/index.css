@@ -1505,3 +1505,11 @@ input {
     display: none;
   }
 }
+body {
+  overscroll-behavior-y: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+button, a, .navbar {
+  user-select: none;
+}

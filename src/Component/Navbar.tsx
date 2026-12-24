@@ -144,6 +144,17 @@ const Navbar = () => {
             <span>⚙</span>
             Settings
           </NavLink>
+          <button
+            type="button"
+            className="nav-link mobile-only logout-link"
+            onClick={() => {
+              setMenuOpen(false);
+              handleLogout();
+            }}
+          >
+            <span>⇥</span>
+            Logout
+          </button>
         </div>
 
         {/* Right Side */}
