@@ -128,6 +128,22 @@ const Navbar = () => {
             <span>♙</span>
             Employees
           </NavLink>
+          <NavLink
+            to="/Profile"
+            className={({ isActive }) => `nav-link mobile-only ${isActive ? "active" : ""}`}
+            onClick={() => setMenuOpen(false)}
+          >
+            <span>👤</span>
+            Profile
+          </NavLink>
+          <NavLink
+            to="/Settings"
+            className={({ isActive }) => `nav-link mobile-only ${isActive ? "active" : ""}`}
+            onClick={() => setMenuOpen(false)}
+          >
+            <span>⚙</span>
+            Settings
+          </NavLink>
         </div>
 
         {/* Right Side */}
