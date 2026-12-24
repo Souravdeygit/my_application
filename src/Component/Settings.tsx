@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import "./Settings.css";
+import { apiRequest } from "./apiClient";
 
 type ThemeMode = "light" | "dark" | "system";
 
@@ -11,6 +12,33 @@ interface UserPermission {
   status: "Active" | "Inactive";
   avatar: string;
   permissions: string[];
+  phone?: string;
+  address?: string;
+}
+
+interface ApiUser {
+  id: number;
+  name: string;
+  email: string;
+  role: string;
+  status?: string | null;
+  avatar?: string | null;
+  permissions?: string[] | null;
+  phone?: string | null;
+  address?: string | null;
+}
+
+interface ApiUserListResponse {
+  success: boolean;
+  count: number;
+  data: ApiUser[];
+  message?: string;
+}
+
+interface ApiUserSingleResponse {
+  success: boolean;
+  message?: string;
+  data?: ApiUser;
 }
 
 const availablePages = [
@@ -26,11 +54,11 @@ const availablePages = [
 const defaultUsers: UserPermission[] = [
   {
     id: 1,
-    name: "Rajib Parui",
-    email: "rajib@devflow.com",
+    name: "",
+    email: "_@devflow.com",
     role: "Administrator",
     status: "Active",
-    avatar: "RP",
+    avatar: "",
     permissions: [...availablePages],
   },
   {
@@ -48,23 +76,12 @@ const defaultUsers: UserPermission[] = [
       "Stone Stock",
       "Reports",
     ],
-  },
-  {
-    id: 3,
-    name: "Riya Dey",
-    email: "riya@devflow.com",
-    role: "Staff",
-    status: "Active",
-    avatar: "RD",
-    permissions: [
-      "Dashboard",
-      "Jewellery Details",
-      "Stone Stock",
-    ],
-  },
+  }
+  
 ];
 
 function Settings() {
+
   const [activeTab, setActiveTab] = useState("general");
 
   const [companyName, setCompanyName] = useState(
@@ -107,7 +124,79 @@ function Settings() {
   const [selectedUser, setSelectedUser] =
     useState<UserPermission | null>(null);
 
+  const [showAddUserModal, setShowAddUserModal] = useState(false);
+  const [newUserName, setNewUserName] = useState("");
+  const [newUserEmail, setNewUserEmail] = useState("");
+  const [newUserPhone, setNewUserPhone] = useState("");
+  const [newUserAddress, setNewUserAddress] = useState("");
+  const [newUserPassword, setNewUserPassword] = useState("Default@123");
+  const [showNewUserPassword, setShowNewUserPassword] = useState(false);
+  const [newUserRole, setNewUserRole] = useState("Staff");
+
+  useEffect(() => {
+    document.body.style.overflow = showAddUserModal ? "hidden" : "";
+    return () => {
+      document.body.style.overflow = "";
+    };
+  }, [showAddUserModal]);
+
   const [savedMessage, setSavedMessage] = useState("");
+
+  const handleAddUser = async (e?: React.FormEvent) => {
+    e?.preventDefault();
+
+    if (!newUserName.trim() || !newUserEmail.trim()) {
+      alert("Name and Email are required.");
+      return;
+    }
+
+    const payload = {
+      name: newUserName.trim(),
+      email: newUserEmail.trim(),
+      phone: newUserPhone.trim(),
+      address: newUserAddress.trim(),
+      password: newUserPassword,
+      role: newUserRole,
+      status: "Active",
+      avatar: newUserName.trim().charAt(0).toUpperCase(),
+      permissions: [],
+    };
+
+    try {
+      const result = await apiRequest<ApiUserSingleResponse>("/api/users", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload),
+      });
+
+      const created: UserPermission = {
+        id: result.data?.id ?? Date.now(),
+        name: result.data?.name ?? payload.name,
+        email: result.data?.email ?? payload.email,
+        role: result.data?.role ?? payload.role,
+        status: (result.data?.status as "Active" | "Inactive") ?? "Active",
+        avatar: result.data?.avatar ?? payload.avatar,
+        permissions: result.data?.permissions ?? [],
+        phone: result.data?.phone ?? payload.phone,
+        address: result.data?.address ?? payload.address,
+      };
+
+      setUsers((previous) => [...previous, created]);
+      setShowAddUserModal(false);
+      setNewUserName("");
+      setNewUserEmail("");
+      setNewUserPhone("");
+      setNewUserAddress("");
+      setNewUserPassword("Default@123");
+      setNewUserRole("Staff");
+      setShowNewUserPassword(false);
+
+      setSavedMessage("New user added successfully.");
+      setTimeout(() => setSavedMessage(""), 2500);
+    } catch (err) {
+      alert(err instanceof Error ? err.message : "Failed to add user.");
+    }
+  };
 
   /* ---------------------------------------
      LOAD SAVED SETTINGS
@@ -173,6 +262,37 @@ function Settings() {
     } catch (error) {
       console.error("Unable to load settings", error);
     }
+  }, []);
+
+  /* ---------------------------------------
+     LOAD USERS FROM API
+  --------------------------------------- */
+  useEffect(() => {
+    let cancelled = false;
+    apiRequest<ApiUserListResponse>("/api/users")
+      .then((result) => {
+        if (cancelled) return;
+        if (Array.isArray(result.data)) {
+          const mapped: UserPermission[] = result.data.map((u) => ({
+            id: u.id,
+            name: u.name,
+            email: u.email,
+            role: u.role,
+            status: u.status === "Inactive" ? "Inactive" : "Active",
+            avatar: u.avatar ?? (u.name ? u.name.charAt(0).toUpperCase() : "U"),
+            permissions: u.permissions ?? [],
+            phone: u.phone ?? undefined,
+            address: u.address ?? undefined,
+          }));
+          setUsers(mapped);
+        }
+      })
+      .catch(() => {
+        // fall back to localStorage/default handled by load settings
+      });
+    return () => {
+      cancelled = true;
+    };
   }, []);
 
   /* ---------------------------------------
@@ -979,7 +1099,10 @@ function Settings() {
                   </p>
                 </div>
 
-                <button className="add-user-button">
+                <button
+                  className="add-user-button"
+                  onClick={() => setShowAddUserModal(true)}
+                >
                   + Add User
                 </button>
 
@@ -1347,6 +1470,124 @@ function Settings() {
           )}
 
         </main>
+
+       {showAddUserModal && (
+  <div className="modal-overlay" onClick={() => setShowAddUserModal(false)}>
+    <div className="modal-card" onClick={(e) => e.stopPropagation()}>
+      <div className="modal-header">
+        <h3>Add New User</h3>
+        <button
+          type="button"
+          className="modal-close-btn"
+          onClick={() => setShowAddUserModal(false)}
+          aria-label="Close"
+        >
+          ×
+        </button>
+      </div>
+
+      <form onSubmit={handleAddUser}>
+        <div className="modal-body">
+          <div className="form-grid">
+            <div className="form-group">
+              <label htmlFor="fullName">Full Name</label>
+              <input
+                id="fullName"
+                type="text"
+                placeholder="Enter user full name"
+                value={newUserName}
+                onChange={(e) => setNewUserName(e.target.value)}
+                required
+              />
+            </div>
+
+            <div className="form-group">
+              <label htmlFor="email">Email</label>
+              <input
+                id="email"
+                type="email"
+                placeholder="user@example.com"
+                value={newUserEmail}
+                onChange={(e) => setNewUserEmail(e.target.value)}
+                required
+              />
+            </div>
+
+            <div className="form-group">
+              <label htmlFor="phone">Phone</label>
+              <input
+                id="phone"
+                type="tel"
+                placeholder="Enter phone number"
+                value={newUserPhone}
+                onChange={(e) => setNewUserPhone(e.target.value)}
+              />
+            </div>
+
+            <div className="form-group">
+              <label htmlFor="role">Role</label>
+              <select
+                id="role"
+                value={newUserRole}
+                onChange={(e) => setNewUserRole(e.target.value)}
+              >
+                <option value="Staff">Staff</option>
+                <option value="Manager">Manager</option>
+                <option value="Administrator">Administrator</option>
+              </select>
+            </div>
+
+            <div className="form-group">
+              <label htmlFor="password">Password</label>
+              <div className="password-input-wrap">
+                <input
+                  id="password"
+                  type={showNewUserPassword ? "text" : "password"}
+                  placeholder="Enter password"
+                  value={newUserPassword}
+                  onChange={(e) => setNewUserPassword(e.target.value)}
+                  required
+                />
+                <button
+                  type="button"
+                  className="password-toggle-btn"
+                  onClick={() => setShowNewUserPassword((v) => !v)}
+                  aria-label="Toggle password visibility"
+                >
+                  {showNewUserPassword ? "Hide" : "Show"}
+                </button>
+              </div>
+            </div>
+
+            <div className="form-group">
+              <label htmlFor="address">Address</label>
+              <input
+                id="address"
+                type="text"
+                placeholder="Enter address"
+                value={newUserAddress}
+                onChange={(e) => setNewUserAddress(e.target.value)}
+              />
+            </div>
+          </div>
+        </div>
+
+        <div className="modal-footer">
+          <button
+            type="button"
+            className="btn-secondary"
+            onClick={() => setShowAddUserModal(false)}
+          >
+            Cancel
+          </button>
+          <button type="submit" className="btn-primary">
+            Save User
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+)}
 
       </div>
 

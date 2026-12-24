@@ -464,13 +464,14 @@
     0 20px 50px rgba(30, 25, 70, 0.18),
     0 5px 15px rgba(30, 25, 70, 0.08);
 
-  opacity: 0;
+   opacity: 0;
 
   visibility: hidden;
 
   transform:
     translateY(-8px)
-    scale(0.98);
+    scale(0.98); 
+    
 
   transform-origin: top right;
 
@@ -509,14 +510,11 @@
 /* Show dropdown */
 
 .user-menu:hover .profile-dropdown,
-.user-menu:focus-within .profile-dropdown {
+.user-menu.open .profile-dropdown {
   opacity: 1;
-
   visibility: visible;
-
-  transform:
-    translateY(0)
-    scale(1);
+  transform: translateY(0) scale(1);
+  pointer-events: auto;
 }
 
 
@@ -898,9 +896,15 @@
 }
 
 
-/* =========================================
-   SMALL MOBILE
-========================================= */
+.mobile-only {
+  display: none;
+}
+
+@media (max-width: 800px) {
+  .mobile-only {
+    display: flex;
+  }
+}
 
 @media (max-width: 480px) {
 

@@ -25,6 +25,12 @@ interface ApiSingleResponse {
   data?: ApiStone;
 }
 
+interface ApiBulkResponse {
+  success: boolean;
+  message?: string;
+  count?: number;
+}
+
 type Stone = ApiStone;
 
 const STORAGE_KEY = "jewelleryStoneStock";
@@ -310,11 +316,32 @@ const StoneStock: React.FC = () => {
     );
   };
 
-  // Save button
-  const handleManualSave = () => {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(stones));
+  // Save button - push all stock to DB
+  const handleManualSave = async () => {
+    if (stones.length === 0) {
+      showSavedMessage("No stock to save.");
+      return;
+    }
 
-    showSavedMessage("All stock data saved successfully.");
+    try {
+      const result = await apiRequest<ApiBulkResponse>("/api/stones/bulk", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(stones),
+      });
+
+      if (result.success !== false) {
+        showSavedMessage(
+          result.message ?? `All stock data saved (${result.count ?? stones.length}).`
+        );
+      } else {
+        showSavedMessage(result.message ?? "Save failed.");
+      }
+    } catch (err) {
+      showSavedMessage(
+        err instanceof Error ? err.message : "Failed to save stock to DB."
+      );
+    }
   };
 
   const showSavedMessage = (message: string) => {

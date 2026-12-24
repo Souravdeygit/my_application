@@ -1,6 +1,28 @@
 import { useEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import "./Profile.css";
+import { apiRequest } from "./apiClient";
+
+interface ApiProfile {
+  firstName: string;
+  lastName: string;
+  email: string;
+  phone: string;
+  jobTitle: string;
+  department: string;
+  location: string;
+  joiningDate: string;
+  role: string;
+  employeeId: string;
+  bio: string;
+  photo?: string | null;
+}
+
+interface ApiProfileResponse {
+  success: boolean;
+  message?: string;
+  data?: ApiProfile;
+}
 
 interface ProfileData {
   firstName: string;
@@ -17,16 +39,16 @@ interface ProfileData {
 }
 
 const defaultProfile: ProfileData = {
-  firstName: "Rajib",
-  lastName: "Parui",
-  email: "rajib.parui@example.com",
-  phone: "+91 98765 43210",
-  jobTitle: "Administrator",
-  department: "Jewellery Management",
-  location: "Kolkata, India",
-  joiningDate: "2024-01-15",
-  role: "Administrator",
-  employeeId: "EMP-001",
+  firstName: "",
+  lastName: "",
+  email: "_",
+  phone: "+91 ",
+  jobTitle: "_",
+  department: "_",
+  location: "",
+  joiningDate: "_",
+  role: "_",
+  employeeId: "_",
   bio: "Managing jewellery operations, employees, stone inventory and business reports.",
 };
 
@@ -67,28 +89,46 @@ const Profile = () => {
   ========================================= */
 
   useEffect(() => {
-    const storedProfile = localStorage.getItem(
-      "devflow_profile"
-    );
-
-    const storedPhoto = localStorage.getItem(
-      "devflow_profile_photo"
-    );
-
-    if (storedProfile) {
-      try {
-        const parsedProfile = JSON.parse(storedProfile);
-
-        setProfile(parsedProfile);
-        setSavedProfile(parsedProfile);
-      } catch {
-        console.log("Unable to load profile");
-      }
-    }
-
-    if (storedPhoto) {
-      setProfilePhoto(storedPhoto);
-    }
+    let cancelled = false;
+    apiRequest<ApiProfileResponse>("/api/profile")
+      .then((result) => {
+        if (cancelled) return;
+        if (result.data) {
+          const p: ProfileData = {
+            firstName: result.data.firstName ?? defaultProfile.firstName,
+            lastName: result.data.lastName ?? defaultProfile.lastName,
+            email: result.data.email ?? defaultProfile.email,
+            phone: result.data.phone ?? defaultProfile.phone,
+            jobTitle: result.data.jobTitle ?? defaultProfile.jobTitle,
+            department: result.data.department ?? defaultProfile.department,
+            location: result.data.location ?? defaultProfile.location,
+            joiningDate: result.data.joiningDate ?? defaultProfile.joiningDate,
+            role: result.data.role ?? defaultProfile.role,
+            employeeId: result.data.employeeId ?? defaultProfile.employeeId,
+            bio: result.data.bio ?? defaultProfile.bio,
+          };
+          setProfile(p);
+          setSavedProfile(p);
+          if (result.data.photo) setProfilePhoto(result.data.photo);
+        }
+      })
+      .catch(() => {
+        const storedProfile = localStorage.getItem("devflow_profile");
+        const storedPhoto = localStorage.getItem("devflow_profile_photo");
+        if (storedProfile) {
+          try {
+            const parsedProfile = JSON.parse(storedProfile);
+            setProfile(parsedProfile);
+            setSavedProfile(parsedProfile);
+          } catch {
+            console.log("Unable to load profile");
+          }
+        }
+        if (storedPhoto) setProfilePhoto(storedPhoto);
+      });
+    return () => {
+      cancelled = true;
+    };
   }, []);
 
   /* =========================================
@@ -165,21 +205,26 @@ const Profile = () => {
      SAVE PROFILE
   ========================================= */
 
-  const handleSave = () => {
-    localStorage.setItem(
-      "devflow_profile",
-      JSON.stringify(profile)
-    );
+  const handleSave = async () => {
+    try {
+      await apiRequest<ApiProfileResponse>("/api/profile", {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ ...profile, photo: profilePhoto }),
+      });
 
-    setSavedProfile(profile);
+      setSavedProfile(profile);
 
-    setIsEditing(false);
+      setIsEditing(false);
 
-    setSaveMessage("Profile updated successfully.");
+      setSaveMessage("Profile updated successfully.");
 
-    setTimeout(() => {
-      setSaveMessage("");
-    }, 3000);
+      setTimeout(() => {
+        setSaveMessage("");
+      }, 3000);
+    } catch (err) {
+      setSaveMessage(err instanceof Error ? err.message : "Failed to save profile.");
+    }
   };
 
   /* =========================================
@@ -207,7 +252,7 @@ const Profile = () => {
     }));
   };
 
-  const handlePasswordSubmit = (
+  const handlePasswordSubmit = async (
     e: React.FormEvent<HTMLFormElement>
   ) => {
     e.preventDefault();
@@ -233,21 +278,36 @@ const Profile = () => {
       return;
     }
 
-    setPasswordMessage(
-      "Password updated successfully."
-    );
+    try {
+      await apiRequest<ApiProfileResponse>("/api/profile/change-password", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          currentPassword: password.current,
+          newPassword: password.newPassword,
+        }),
+      });
 
-    setPassword({
-      current: "",
-      newPassword: "",
-      confirm: "",
-    });
+      setPasswordMessage(
+        "Password updated successfully."
+      );
 
-    setShowPassword(false);
+      setPassword({
+        current: "",
+        newPassword: "",
+        confirm: "",
+      });
 
-    setTimeout(() => {
-      setPasswordMessage("");
-    }, 3000);
+      setShowPassword(false);
+
+      setTimeout(() => {
+        setPasswordMessage("");
+      }, 3000);
+    } catch (err) {
+      setPasswordMessage(
+        err instanceof Error ? err.message : "Failed to update password."
+      );
+    }
   };
 
   /* =========================================
